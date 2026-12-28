@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><title>وصّل الحروف</title><meta name="description" content="لعبة حروف بين فريقين: جاوبوا بالحرف ووصّلوا ضلعيكم أول.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css">
+<style>
+body{background:var(--sun);--a:#ff7a5c;--b:#7cc8ff}
+#stage{flex:1;display:flex;flex-direction:column}
+.play{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:20px;padding:0 max(2vw,12px) 20px;align-items:center;max-width:1280px;width:100%;margin-inline:auto}
+#hx{width:100%;height:auto;max-height:calc(100vh - 90px);display:block;border:5px solid var(--plum);border-radius:26px;background:var(--a)}#hx .c{cursor:pointer}#hx .c:focus{outline:none}#hx .c:focus-visible path{stroke:#1f6bff;stroke-width:9}#hx text{font:400 50px/1 Lalezar,Tahoma;pointer-events:none}
+#hx .sel path{stroke-width:9;fill:#fff3b0}#hx .win{animation:pu .6s infinite alternate}@keyframes pu{to{opacity:.55}}
+.side{display:grid;gap:14px;align-content:center}
+.ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ts>div{background:var(--t);border:4px solid var(--plum);border-radius:18px;padding:8px 12px;text-align:center;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.ts small{display:block;font-weight:600;font-size:14px}.ts .big{font-size:40px}
+.pan{display:grid;gap:14px;text-align:center;min-height:290px;align-content:center}.hd{display:flex;align-items:center;justify-content:space-between}.hd .big{font-size:54px}
+.qq{font-size:clamp(20px,2.3vw,30px);font-weight:700;line-height:1.45;overflow-wrap:anywhere}.an{font-size:clamp(26px,3vw,40px);font-weight:700;background:var(--ok);border:4px solid var(--plum);border-radius:14px;padding:2px 14px;justify-self:center}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}#hx{max-height:none;max-width:520px;margin:auto}.pan{min-height:0}.side{order:0}.ts{order:-1}.top b{font-size:22px}}
+</style></head><body>
+<header class="top"><b>وصّل الحروف</b><a class="link" href="./">كل الألعاب</a><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
+<main id="stage"></main>
+<script src="common.js"></script><script src="bank.js"></script>
+<script>
+{
+const st=$('stage'),R=50,W=Math.sqrt(3)*R;let T=keep('hr.game'),tick=0;
+const save=()=>keep('hr.game',T),stop=()=>{clearInterval(tick);tick=0};
+const bars=on=>{$('b-new').hidden=!on;$('b-undo').hidden=!on||!T?.hist.length};
+function setup(){
+  stop();bars(false);const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30;
+  st.innerHTML=`<div class="wrapx"><h2>جهّزوا اللعبة</h2>${T?'<button class="btn" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}
+  <div class="card"><div class="grid2"><div><label class="lab" for="n0">من فوق لتحت</label><input class="in" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}" style="background:var(--a)"></div><div><label class="lab" for="n1">من اليمين لليسار</label><input class="in" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}" style="background:var(--b)"></div></div>
+  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}</div>
+  <button class="btn" id="b-go" type="button">ابدؤوا</button>
+  <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة.</p></div></div>`;
+  segs(st,(k,v)=>k==='z'?z=v:time=v);
+  if($('b-res'))$('b-res').onclick=play;
+  $('b-go').onclick=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||['الفريق الأول','الفريق الثاني'][i]);keep('hr.set',{z,time,n});T={n,w:[0,0],z,time,hist:[],used:T?.used||{}};round()};
+}
+function round(){T.g=shuf(Object.keys(LETTERS)).slice(0,T.z*T.z).map(l=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=null;T.hist=[];beep([440,0],[660,.12]);play()}
+const near=i=>{const z=T.z,r=i/z|0,c=i%z,s=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+s],[r-1,c+s],[r+1,c-1+s],[r+1,c+s]].filter(([y,x])=>y>=0&&x>=0&&y<z&&x<z).map(([y,x])=>y*z+x)};
+/* فريق 0 يوصّل فوق بتحت، وفريق 1 يوصّل الجانبين */
+function path(t){const z=T.z,from=new Map(),qu=[];T.g.forEach((c,i)=>{if(c.o===t&&(t?i%z===0:i<z)){from.set(i,-1);qu.push(i)}});
+  while(qu.length){const i=qu.shift();if(t?i%z===z-1:i>=z*(z-1)){const p=[];for(let k=i;k>=0;k=from.get(k))p.push(k);return p}for(const n of near(i))if(T.g[n].o===t&&!from.has(n)){from.set(n,i);qu.push(n)}}return null}
+const push=()=>{const{hist,used,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
+$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist,used}=T;T={...JSON.parse(hist.pop()),hist,used};play()};
+function nextQ(l){const u=T.used[l]||[],a=LETTERS[l],free=a.map((_,i)=>i).filter(i=>!u.includes(i)),k=shuf(free.length?free:a.map((_,i)=>i))[0];T.used[l]=[...(free.length?u:[]),k];return k}
+function svg(){
+  const z=T.z,at=(r,c)=>[c*W+(r&1?W/2:0),r*R*1.5],hx=(x,y,f,k='')=>`<path ${k} fill="${f}" stroke="#2a0f2e" stroke-width="5" stroke-linejoin="round" d="M${x} ${y-R}l${W/2} ${R/2}v${R}l${-W/2} ${R/2}l${-W/2} ${-R/2}v${-R}z"/>`;let s='';
+  for(let c=-1;c<=z;c++)for(const r of[-1,z]){const[x,y]=at(r,c);s+=hx(x,y,'var(--a)')}
+  for(let r=0;r<z;r++)for(const c of[-1,z]){const[x,y]=at(r,c);s+=hx(x,y,'var(--b)')}
+  T.g.forEach((c,i)=>{const[x,y]=at(i/z|0,i%z),f=['var(--a)','var(--b)'][c.o]||'#fff';s+=`<g class="c ${T.cur?.i===i?'sel':''} ${T.win?.p.includes(i)?'win':''}" data-i="${i}" role="button" tabindex="0" aria-label="حرف ${c.l}${c.o>=0?'، '+esc(T.n[c.o]):''}">${hx(x,y,f)}<text x="${x}" y="${y+17}" text-anchor="middle" fill="#2a0f2e">${c.l}</text></g>`});
+  const x0=-W*1.02,x1=(z-1)*W+W/2+W*1.02,y0=-R*1.62,y1=(z-1)*R*1.5+R*1.62;
+  return`<svg id="hx" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="group" aria-label="لوحة الحروف">${s}</svg>`}
+function play(){
+  stop();bars(true);save();const u=T.cur,c=u&&T.g[u.i],q=c&&u.k!=null&&LETTERS[c.l][u.k];
+  st.innerHTML=`<div class="play">${svg()}<div class="side"><div class="ts">${T.n.map((n,i)=>`<div style="--t:var(--${'ab'[i]})">${esc(n)}<div class="big">${T.w[i]}</div><small>${i?'يمين ويسار':'فوق وتحت'}</small></div>`).join('')}</div><div class="card pan">${
+    T.win?`<h2>الفايز ${esc(T.n[T.win.t])}!</h2><p>وصّلوا ضلعيهم وكسبوا الجولة.</p><button class="btn sun" id="b-round" type="button">جولة جديدة</button>`
+    :!u?`<h3>يختار ${esc(T.n[T.turn])}</h3><p>اضغطوا على حرف من اللوحة.</p>`
+    :c.o>=0?`<h3>خلية ${c.l} مع ${esc(T.n[c.o])}</h3><div class="row"><button class="btn" id="b-free" type="button">فضّوا الخلية</button><button class="btn" id="b-x" type="button">رجوع</button></div>`
+    :`<div class="hd"><span class="big">${c.l}</span><span class="big" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="link" id="b-other" type="button">غيّروا السؤال</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
+  if(u&&c.o<0&&!u.show){const at=Date.now()+u.left*1000,p=()=>{$('sec').textContent=u.left};p();if(u.left)tick=setInterval(()=>{const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u.left)return;u.left=l;p();if(l<=3&&l)beep([880,0,.05]);if(!l){BAD();stop()}},200)}
+  const open=i=>{if(T.win)return;const x=T.g[i];push();T.cur=x.o>=0?{i}:{i,k:nextQ(x.l),left:T.time,show:0};beep([520,0]);play();if(innerWidth<=820)st.querySelector('.pan').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  st.onkeydown=e=>{const g=e.target.closest?.('.c');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+g.dataset.i)}};
+  st.onclick=e=>{const g=e.target.closest('.c'),w=e.target.closest('[data-w]'),id=e.target.id;
+    if(g)open(+g.dataset.i);
+    else if(w){const t=+w.dataset.w;push();c.o=t;T.turn=t;T.cur=null;const p=path(t);if(p){T.win={t,p};T.w[t]++;WIN()}else GOOD();play()}
+    else if(id==='b-show'){u.show=1;beep([700,0]);play()}
+    else if(id==='b-other'){Object.assign(u,{k:nextQ(c.l),left:T.time,show:0});play()}
+    else if(id==='b-free'){push();c.o=-1;T.cur=null;play()}
+    else if(id==='b-x'){T.cur=null;play()}
+    else if(id==='b-round')round()};
+}
+$('b-new').onclick=()=>{stop();setup()};
+setup();
+}
+</script></body></html>
