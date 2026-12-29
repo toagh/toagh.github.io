@@ -299,7 +299,7 @@ function draw(){
       screen(`<div class="meta"><span>${pic(BANK.some(c=>c.m===V.m)?V.m:'own')}سؤال ${V.i+1} من ${+V.n}</span><span class="big sec" id="sec"></span></div><div class="bar"><i style="animation-duration:${+V.dur}s;animation-delay:-${el/1000}s"></i></div><div class="card q" dir="rtl">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>`<button type="button" data-k="${k}"><i>${LET[k]}</i><span>${bdi(o)}</span></button>`).join('')}</div><p class="note" id="st"></p>${host?'<button class="btn sm" id="b-swap" type="button" style="align-self:center;min-width:150px">سؤال ثاني</button>':''}`,key);
       if(host)$('b-swap').onclick=swapQ;
       stage.querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-k]');if(b)answer(+b.dataset.k)};
-      const tick=()=>{const s=$('sec');if(!s)return clearInterval(timer);const l=Math.max(0,Math.ceil(V.dur-(performance.now()-shown)/1000));if(s.textContent!==String(l)){s.textContent=l;Poster.sec(s,l,V.dur);if(host||!(mine&&mine.r===V.r&&mine.q===V.i))Sfx.clock(l,V.dur,ALLHEAR)}};cue(mp);tick();timer=setInterval(tick,200)}
+      const tick=()=>{const s=$('sec');if(!s||!V)return clearInterval(timer);const l=Math.max(0,Math.ceil(V.dur-(performance.now()-shown)/1000));if(s.textContent!==String(l)){s.textContent=l;Poster.sec(s,l,V.dur);if(host||!(mine&&mine.r===V.r&&mine.q===V.i))Sfx.clock(l,V.dur,ALLHEAR)}};cue(mp);tick();timer=setInterval(tick,200)}
     const a=mine&&mine.r===V.r&&mine.q===V.i?mine.k:null;
     stage.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('me',+b.dataset.k===a);b.disabled=a!=null||!mp});
     const on=V.pl.filter(p=>p.on);
