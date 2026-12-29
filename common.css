@@ -40,6 +40,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;backgroun
 .seg{display:flex;gap:10px;flex-wrap:wrap}.seg button{--f:var(--field);--i:var(--fink);flex:1;min-height:50px;padding:4px 12px;font-weight:700;transition:scale .24s var(--e),color .24s var(--e)}
 .seg button::before,.pick button::before{outline:var(--bo,3px solid var(--fline));outline-offset:-3px}
 .seg [aria-pressed=true],.pick [aria-pressed=true]{--f:var(--acc);--i:var(--onacc)}.seg [aria-pressed=true]{scale:1.03}
+.nums{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:8px}.nums button{padding:4px 2px;font:400 24px/1 var(--num);font-weight:var(--fwn,400)}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;min-height:44px;margin:8px 0 10px}.cnt b{font-weight:700}
+@media(max-width:560px){#cats .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cats .pick button{font-size:15.5px;line-height:1.3;padding:10px 3px 8px}#cats .pick svg{width:50px;height:50px}#cats .pick small{font-size:12px}}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}.pick button{--f:var(--field);--i:var(--fink);display:grid;justify-items:center;align-content:start;gap:2px;padding:14px 8px 12px;font:var(--fw,1000) 18px/1.35 var(--ui);font-synthesis:none;overflow-wrap:anywhere;transition:scale .3s var(--e),rotate .3s var(--e),color .24s var(--e)}
 .pick small{font:600 13px/1.4 var(--body)}.pick svg{width:64px;height:64px;transition:transform .36s var(--e)}.pick [aria-pressed=true] svg{transform:rotate(var(--tw,-9deg)) scale(1.14)}
 @media(hover:hover){.seg button:hover{scale:1.05}.pick button:hover{scale:1.04}.pick button:hover svg{transform:rotate(var(--tw,-9deg)) scale(1.14)}}

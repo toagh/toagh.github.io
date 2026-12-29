@@ -10,6 +10,7 @@
 .side{display:grid;gap:18px;align-content:center}
 .ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ts>div{--f:var(--t);--i:var(--ti);padding:8px 16px 12px;text-align:center;font:var(--fw,1000) 20px/1.35 var(--ui);overflow-wrap:anywhere}.ts small{display:block;font:600 14px/1.4 var(--body)}.ts .big{font-family:var(--num);font-weight:var(--fwn,400);font-size:clamp(52px,4.4vw,100px);line-height:1.1}
 .pan{display:grid;gap:14px;text-align:center;min-height:290px;align-content:center}.hd{display:flex;align-items:center;justify-content:space-between}.hd .big{font-family:var(--ui);font-size:clamp(60px,5vw,112px);line-height:1.15}.hd .sec{font-family:var(--num);min-width:80px}.pan h2 .slab{margin:auto;color:var(--onacc)}
+.ct{display:grid;justify-items:center;font:var(--fw,1000) clamp(17px,1.4vw,30px)/1.3 var(--ui);font-synthesis:none}.ct svg{width:clamp(42px,3.4vw,76px);aspect-ratio:1}
 .qq{font-size:clamp(20px,2.1vw,52px);font-weight:700;line-height:1.45;overflow-wrap:anywhere}.an{--f:var(--calt);--i:var(--oncalt);font:var(--fw,1000) clamp(30px,3.2vw,78px)/1.4 var(--ui);padding:0 22px 4px;justify-self:center}
 @media(max-width:820px){.play{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}.hx{max-height:none;max-width:520px;margin:auto}.pan{min-height:0}.side{order:0}.ts{order:-1}.top b{font-size:22px}}
 .bz{--f:var(--alt);--i:var(--onalt);min-height:clamp(96px,13vh,170px);font:var(--fw,1000) clamp(28px,2.6vw,50px)/1.25 var(--ui);touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;padding:8px 16px;transition:scale .12s}.bz.a{--f:var(--a);--i:var(--ai)}.bz.b{--f:var(--b);--i:var(--bi)}
@@ -24,7 +25,7 @@
 </style></head><body>
 <header class="top"><b>وصّل الحروف</b><a class="link" href="./" data-cut="الألعاب">كل الألعاب</a><span id="rc" hidden></span><button class="link theme-b" type="button">الثيم</button><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button><button class="link" id="b-out" type="button" hidden>خروج</button></header>
 <main class="stage" id="stage"></main>
-<script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="room.js"></script>
+<script src="art.js"></script><script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js"></script><script src="room.js"></script>
 <script>
 {
 const st=$('stage');Poster.stage(st);const HR=50,W=Math.sqrt(3)*HR;let T=keep('hr.game'),tick=0;
@@ -35,19 +36,38 @@ const digits=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\
 let R=null,P=null,lastR=0,lock=null;
 const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if((R||P)&&document.visibilityState==='visible')wake()});
+/* أسئلة كل حرف: من LETTERS (العنصر الثالث هو الفئة، وبدونه أسئلة عامة)، ومعها أسئلة البنك وفئات اللاعبين
+   اللي جوابها عربي وقصير ويبدأ بالحرف وتنفهم بدون خيارات */
+const word=s=>s.replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').split(/[^\u0621-\u064aA-Za-z0-9]+/).map(w=>w.replace(/^[وب]?ال(?=..)/,'')).filter(w=>w.length>2);
+const head=a=>{const l=a.replace(/^ال(?=[\u0621-\u064a]{2})/,'')[0];return'اأإآ'.includes(l)?'أ':l==='ه'?'هـ':l};
+const fits=([d,q,a])=>d<3&&/^[\u0621-\u0652 ]{2,24}$/.test(a)&&a.split(' ').length<4&&!/^(الملك|الإمام|الأمير|في|لا|أن|أنها) /.test(a)&&!/(أي|واحدة?) من |من هذ|من بين|التالي|الآتي|…/.test(q);
+const CATS=[...BANK,...(keep('jj.cats')||[]).map(c=>({...c,m:'own'}))],ROWS={};
+const row=(l,q,a,c,b)=>ROWS[l]?.push({q,a,c,b,wq:word(q),wa:word(a)});
+for(const l in LETTERS){ROWS[l]=[];for(const[q,a,c]of LETTERS[l])row(l,q,a,BANK.some(x=>x.id===c)?c:'gen',1)}
+for(const c of CATS)for(const q of c.qs)if(fits(q))row(head(q[2]),q[1],q[2],c.id,0);
+/* نفس السؤال بصيغتين في فئتين ينحسب مرة وحدة */
+const hits=(a,b)=>a.filter(w=>b.includes(w)).length,same=(x,y)=>hits(x.wa,y.wa)>0&&hits(x.wq,y.wq)>=Math.min(2,x.wq.length,y.wq.length);
+const pool=(l,cs)=>ROWS[l].filter(x=>cs.includes(x.c)).reduce((o,x)=>{if(!o.some(y=>same(x,y)))o.push(x);return o},[]);
+const pools=cs=>Object.keys(LETTERS).flatMap(l=>pool(l,cs)),HAVE=CATS.map(c=>({...c,k:pools([c.id]).length})).filter(c=>c.k),IDS=HAVE.map(c=>c.id);
+const chosen=l=>{const s=(l||IDS).filter(i=>IDS.includes(i));return s.length?s:IDS};
+/* الألعاب المحفوظة من قبل كانت تحفظ رقم السؤال بدل نصه */
+const fix=g=>{const u=g?.cur;if(u?.k!=null&&!u.q){const x=LETTERS[g.g[u.i].l]?.[u.k];if(x)Object.assign(u,{q:x[0],a:x[1]});else g.cur=null}return g};
+fix(T);
 const save=()=>keep('hr.game',T),stop=()=>{clearInterval(tick);tick=0};
 const bars=on=>{$('b-new').hidden=!on;$('b-undo').hidden=!on||!T?.hist.length;$('b-out').hidden=!P;$('rc').hidden=!R;$('rc').innerHTML=R?`رمز الغرفة: <b dir="ltr" style="font-size:inherit">${R.code}</b>`:''};
 function setup(msg=''){
-  stop();bars(false);st.onclick=st.onkeydown=null;if(R){R.scr='lobby';tell()}const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30,bz=S.bz??1;
+  stop();bars(false);st.onclick=st.onkeydown=null;if(R){R.scr='lobby';tell()}const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30,bz=S.bz??1,cats=chosen(S.cats);
   st.innerHTML=`<span class="numeral" aria-hidden="true">03</span><div class="wrapx"><div class="lead"><h2><span>وصّل</span><span class="r">الحروف</span></h2><button class="btn sun" id="b-room" type="button">${R?'ارجعوا للغرفة':'افتحوا غرفة بالجوالات'}</button><button class="btn" id="b-go" type="button">${R?'ابدؤوا لعبة جديدة':'ابدؤوا على هذي الشاشة'}</button>${T?'<button class="btn" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}${R?'<button class="link" id="b-close" type="button">اقفلوا الغرفة</button>':''}<p class="err" id="e" role="alert" ${msg?'':'hidden'}>${esc(msg)}</p></div><div class="opts-x">
   <div class="card"><div class="grid2"><div><label class="lab" for="n0">من فوق لتحت</label><input class="in a" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}"></div><div><label class="lab" for="n1">من اليمين لليسار</label><input class="in b" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}"></div></div>
-  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<span class="lab">طريقة الجواب</span>${seg('bz',bz,[[1,'الأسرع يضغط'],[0,'بدون أزرار']])}<div id="left"></div></div>
+  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<span class="lab">طريقة الجواب</span>${seg('bz',bz,[[1,'الأسرع يضغط'],[0,'بدون أزرار']])}</div>
+  <div class="card"><div id="cats"></div><div id="left"></div></div>
   ${R?'':'<form class="card" id="f-code"><label class="lab" for="i-code">عندكم رمز غرفة؟</label><div class="row"><input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="1234" style="text-align:center;letter-spacing:3px"><button class="btn" type="submit">ادخل</button></div></form>'}
-  <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. الشاشة هذي للوحة، وكل واحد يدخل الغرفة من جواله ويختار فريقه. لما يطلع السؤال، اللي يضغط الزر أول يقول الجواب. إذا غلط، تروح الفرصة للفريق الثاني. وتقدرون تلعبون بدون جوالات بالزرين اللي على الشاشة. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div></div>`;
-  Seen.bar($('left'),()=>Object.values(LETTERS).flat().map(x=>x[0]));
+  <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا كم فئة تبون، والأسئلة تجي منها. وإذا خلصت أسئلة فئاتكم الجديدة لحرف، نكمّل له من الأسئلة العامة. بعدها اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. الشاشة هذي للوحة، وكل واحد يدخل الغرفة من جواله ويختار فريقه. لما يطلع السؤال، اللي يضغط الزر أول يقول الجواب. إذا غلط، تروح الفرصة للفريق الثاني. وتقدرون تلعبون بدون جوالات بالزرين اللي على الشاشة. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div></div>`;
+  const left=Seen.bar($('left'),()=>pools(cats).map(x=>x.q));
+  Cats.pick($('cats'),{all:HAVE,sel:cats,sub:c=>Cats.qs(c.k),on:s=>{cats=s;left()}});
   segs(st,(k,v)=>k==='z'?z=v:k==='bz'?bz=v:time=v);
   if($('b-res'))$('b-res').onclick=()=>{if(R){T.buzz=1;R.scr='play'}play()};
-  const cfg=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||NAMES[i]);keep('hr.set',{z,time,n,bz})};
+  const cfg=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||NAMES[i]);keep('hr.set',{z,time,n,bz,cats:cats.length<IDS.length?cats:null})};
   $('b-go').onclick=()=>{cfg();begin()};
   $('b-room').onclick=async()=>{cfg();if(R)return lobby();const b=$('b-room');b.disabled=true;b.textContent='نفتح الغرفة…';
     try{await openRoom(String(1000+Math.random()*9000|0));lobby()}catch(x){R=null;setup(Room.WHY[x.k]||Room.WHY.net)}};
@@ -55,7 +75,7 @@ function setup(msg=''){
   if($('f-code'))$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value);if(c.length===5)Poster.go('jawab.html#'+c,'ادخل!');else if(c.length===4)joinForm(c);else $('i-code').focus()};
 }
 const conf=()=>({z:5,time:30,n:NAMES,bz:1,...keep('hr.set')});
-function begin(){const{z,time,n,bz}=conf();T={n,w:[0,0],z,time,buzz:R?1:bz,hist:[]};if(R)R.scr='play';round()}
+function begin(){const{z,time,n,bz,cats}=conf();T={n,w:[0,0],z,time,cats:chosen(cats),buzz:R?1:bz,hist:[]};if(R)R.scr='play';round()}
 
 /* ===== الغرفة: الشاشة الرئيسية ===== */
 async function openRoom(code,resume){
@@ -70,7 +90,7 @@ function view(){
   if(!g)return v;
   const u=T.cur,c=u&&T.g[u.i];Object.assign(v,{w:T.w,turn:T.turn,ph:'wait'});
   if(T.win){v.ph='win';v.t=T.win.t}
-  else if(c&&c.o<0){const[q,a]=LETTERS[c.l][u.k];Object.assign(v,{l:c.l,q,out:u.out||[]});
+  else if(c&&c.o<0){const{q,a}=u;Object.assign(v,{l:c.l,q,out:u.out||[]});
     if(u.show){v.ph='show';v.a=a}else if(u.by!=null){v.ph='lock';v.by=u.by;v.who=u.who;v.wi=u.wi}else if(!u.left)v.ph='late';else{v.ph='q';v.r=u.r}}
   return v}
 function tell(){if(!R)return;tab('hr.live',{host:1,code:R.code,scr:R.scr,at:Date.now()});R.net.send(view())}
@@ -150,14 +170,16 @@ function phone(){
 $('b-out').onclick=()=>{leave();clearHash();setup()};
 
 /* ===== اللعبة ===== */
-function round(){T.g=shuf(Object.keys(LETTERS)).slice(0,T.z*T.z).map(l=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=null;T.hist=[];beep([440,0],[660,.12]);play();Poster.cut('الجولة '+(T.w[0]+T.w[1]+1))}
+/* الحروف اللي لها أكثر من سؤال في الفئات المختارة تطلع أول */
+function round(){const cs=chosen(T.cats),k=l=>Math.min(2,pool(l,cs).length);T.g=shuf(shuf(Object.keys(LETTERS)).map(l=>[l,k(l)]).sort((a,b)=>b[1]-a[1]).slice(0,T.z*T.z)).map(([l])=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=null;T.hist=[];beep([440,0],[660,.12]);play();Poster.cut('الجولة '+(T.w[0]+T.w[1]+1))}
 const near=i=>{const z=T.z,r=i/z|0,c=i%z,s=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+s],[r-1,c+s],[r+1,c-1+s],[r+1,c+s]].filter(([y,x])=>y>=0&&x>=0&&y<z&&x<z).map(([y,x])=>y*z+x)};
 /* فريق 0 يوصّل فوق بتحت، وفريق 1 يوصّل الجانبين */
 function path(t){const z=T.z,from=new Map(),qu=[];T.g.forEach((c,i)=>{if(c.o===t&&(t?i%z===0:i<z)){from.set(i,-1);qu.push(i)}});
   while(qu.length){const i=qu.shift();if(t?i%z===z-1:i>=z*(z-1)){const p=[];for(let k=i;k>=0;k=from.get(k))p.push(k);return p}for(const n of near(i))if(T.g[n].o===t&&!from.has(n)){from.set(n,i);qu.push(n)}}return null}
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
-$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist}=T;T={...JSON.parse(hist.pop()),hist};if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()};
-function nextQ(l){const[x]=Seen.order(LETTERS[l].map((x,k)=>({t:x[0],k})),x=>x.t),old=!Seen.fresh(x.t);Seen.mark(x.t);return{k:x.k,old}}
+$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist}=T;T=fix({...JSON.parse(hist.pop()),hist});if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()};
+/* الجديد من الفئات المختارة، ثم الجديد من أسئلة الحرف العامة، ثم الأقدم ظهوراً */
+function nextQ(l){const mine=pool(l,chosen(T.cats)),ord=a=>Seen.order(a,x=>x.q),all=[...ord(mine),...ord(ROWS[l].filter(x=>x.b&&!mine.includes(x)))],x=all.find(x=>Seen.fresh(x.q))||ord(all)[0],old=!Seen.fresh(x.q);Seen.mark(x.q);return{q:x.q,a:x.a,c:x.c,old}}
 function svg(){
   const z=T.z,at=(r,c)=>[c*W+(r&1?W/2:0),r*HR*1.5],hx=(x,y,f,k='')=>`<path ${k} fill="${f}" stroke-linejoin="round" d="M${x} ${y-HR}l${W/2} ${HR/2}v${HR}l${-W/2} ${HR/2}l${-W/2} ${-HR/2}v${-HR}z"/>`;let s='';
   for(let c=-1;c<=z;c++)for(const r of[-1,z]){const[x,y]=at(r,c);s+=hx(x,y,'var(--a)')}
@@ -168,12 +190,12 @@ function svg(){
 const bzHtml=u=>u.by!=null?`<div class="lk" style="--f:var(--${'ab'[u.by]});--i:var(--${'ab'[u.by]}i)"><p class="big">${esc(T.n[u.by])} أول!</p><p>${u.al?`${u.who?`<bdi>${esc(u.who)}</bdi>، قول`:'قولوا'} الجواب`:'خلص وقت الجواب'}</p></div><div class="row"><button class="btn sun" data-w="${u.by}" type="button">صح</button><button class="btn" id="b-no" type="button">غلط</button></div><div class="row"><button class="btn" id="b-show" type="button">أظهر الجواب</button><button class="btn" id="b-other" type="button">سؤال ثاني</button></div>`
   :`${u.left?`<p>${u.out.length?`غلط! الفرصة لـ ${esc(T.n[1-u.out[0]])}`:'اللي يضغط أول يجاوب'}</p>`:'<p>خلص الوقت وما ضغط أحد.</p>'}<div class="grid2">${T.n.map((n,i)=>`<button class="bz ${'ab'[i]}" data-b="${i}" type="button" ${can(i)?'':'disabled'}>${esc(n)}</button>`).join('')}</div>${u.left?`<p class="kb">من الكيبورد: حرف L لـ ${esc(T.n[0])}، وحرف A لـ ${esc(T.n[1])}</p>`:''}<div class="row"><button class="btn" id="b-show" type="button">أظهر الجواب</button><button class="btn" id="b-other" type="button">سؤال ثاني</button></div><button class="link" id="b-x" type="button">غيّروا الحرف</button>`;
 function play(){
-  stop();bars(true);save();tell();const u=T.cur,c=u&&T.g[u.i],q=c&&u.k!=null&&LETTERS[c.l][u.k];
+  stop();bars(true);save();tell();const u=T.cur,c=u&&T.g[u.i],q=c&&u.q&&[u.q,u.a],ct=q&&CATS.find(x=>x.id===u.c);
   st.innerHTML=`<div class="play">${svg()}<div class="side"><div class="ts">${T.n.map((n,i)=>`<div style="--t:var(--${'ab'[i]});--ti:var(--${'ab'[i]}i)">${esc(n)}<div class="big">${T.w[i]}</div><small>${i?'يمين ويسار':'فوق وتحت'}</small>${R?`<small id="pl${i}"></small>`:''}</div>`).join('')}</div><div class="card pan">${
     T.win?`<h2>الفايز<span class="slab">${esc(T.n[T.win.t])}</span></h2><p>وصّلوا ضلعيهم وكسبوا الجولة.</p><button class="btn sun" id="b-round" type="button">جولة جديدة</button>`
     :!u?`<h3>يختار ${esc(T.n[T.turn])}</h3><p>اضغطوا على حرف من اللوحة.</p>`
     :c.o>=0?`<h3>خلية ${c.l} مع ${esc(T.n[c.o])}</h3><div class="row"><button class="btn" id="b-free" type="button">فضّوا الخلية</button><button class="btn" id="b-x" type="button">رجوع</button></div>`
-    :`<div class="hd"><span class="big">${c.l}</span><span class="big sec" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.old?'<p>خلصت أسئلة هذا الحرف الجديدة، هذا سؤال طلع قبل.</p>':''}${T.buzz&&!u.show?bzHtml(u):u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="btn" id="b-other" type="button">سؤال ثاني</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
+    :`<div class="hd"><span class="big">${c.l}</span>${ct?`<span class="ct">${pic(ct.m)}${esc(ct.name)}</span>`:''}<span class="big sec" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.old?'<p>خلصت أسئلة هذا الحرف الجديدة، هذا سؤال طلع قبل.</p>':''}${T.buzz&&!u.show?bzHtml(u):u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="btn" id="b-other" type="button">سؤال ثاني</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
   if(R)people();
   if(u&&c.o<0&&!u.show){const K=u.by!=null?'al':'left',at=Date.now()+u[K]*1000,p=()=>{const s=$('sec');s.textContent=u[K];Poster.sec(s,u[K],K==='al'?ANS:T.time)};p();if(u[K])tick=setInterval(()=>{const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u[K])return;u[K]=l;p();if(l<=3&&l)beep([880,0,.05]);if(!l){BAD();stop();if(T.buzz)play()}},200)}
   const open=i=>{if(T.win)return;const x=T.g[i];push();T.cur=x.o>=0?{i}:{i,...nextQ(x.l),left:T.time,show:0,out:[]};if(T.buzz&&x.o<0)arm(T.cur);beep([520,0]);play();if(innerWidth<=820)st.querySelector('.pan').scrollIntoView({behavior:'smooth',block:'nearest'})};

@@ -71,7 +71,7 @@ textarea.in{min-height:130px;resize:vertical}
 <div class="stage" id="stage" aria-live="polite"></div>
 </main>
 
-<script src="art.js"></script><script src="bank.js"></script><script src="seen.js"></script>
+<script src="art.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js"></script>
 <script>
 {
 /* ===== أدوات ===== */
@@ -155,7 +155,7 @@ const WHY={room:'ما لقينا غرفة بهذا الرمز. تأكد من ا�
 let me=keep('me')||{n:'',a:Math.random()*NF|0}, myId=tab('id')||rid();tab('id',myId);
 let role=null,net=null,G=null,V=null,mine=null,shown=0,lastKey='',lost=false,joined=false,lock=null;
 const S=Object.assign({cats:BANK.map(c=>c.id),n:10,dur:20,diff:0,play:1},keep('set')||{});
-{const known=S.known||(keep('set')?['game','anime','tv','movie']:BANK.map(c=>c.id));for(const c of BANK)if(!known.includes(c.id)&&!S.cats.includes(c.id))S.cats.push(c.id);S.known=BANK.map(c=>c.id)}
+{const known=S.known||(keep('set')?['game','anime','tv','movie']:BANK.map(c=>c.id));if(known.every(i=>S.cats.includes(i)))for(const c of BANK)if(!S.cats.includes(c.id))S.cats.push(c.id);S.known=BANK.map(c=>c.id)}
 const go=on=>{$('home').hidden=on;$('app').hidden=!on;scrollTo(0,0)};
 const screen=(html,key='')=>{go(true);lastKey=key;stage.innerHTML=html;stage.classList.toggle('wide',!!stage.querySelector('.lead'))};
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
@@ -173,18 +173,17 @@ function setup(solo){
   S.cats=S.cats.filter(i=>allCats().some(c=>c.id===i));if(!S.cats.length)S.cats=BANK.map(c=>c.id);
   const seg=(k,o)=>`<div class="seg" data-seg="${k}">${o.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div>`;
   screen(`<div class="wrapx"><div class="lead">${solo?title('جولة','لوحدك'):title('جهّز','الغرفة')}<button class="btn sun" id="b-make" type="button">${solo?'ابدأ':'افتح الغرفة'}</button><p class="err" id="e" role="alert" hidden></p></div><div class="opts-x">
-  <div class="card"><span class="lab">الفئات</span><div class="pick">${allCats().map(c=>`<button type="button" data-cat="${esc(c.id)}" aria-pressed="${S.cats.includes(c.id)}">${pic(c.m)}<span>${esc(c.name)}</span><small>${c.qs.length} سؤال</small></button>`).join('')}</div></div>
+  <div class="card" id="cats"></div>
   <div class="card"><span class="lab">عدد الأسئلة</span>${seg('n',[[10,'10'],[20,'20'],[30,'30']])}
   <span class="lab" style="margin-top:14px">وقت كل سؤال</span>${seg('dur',[[10,'10 ث'],[15,'15 ث'],[20,'20 ث'],[30,'30 ث']])}
   <span class="lab" style="margin-top:14px">الصعوبة</span>${seg('diff',[[0,'منوعة'],[1,'سهلة'],[2,'أصعب']])}
   ${solo?'':`<span class="lab" style="margin-top:14px">هذا الجهاز</span>${seg('play',[[1,'ألعب منه'],[0,'شاشة عرض فقط']])}`}<div id="left"></div></div>
   ${solo?'':whoHtml()}</div></div>`);
   const left=Seen.bar($('left'),()=>allCats().filter(c=>S.cats.includes(c.id)).flatMap(c=>level(c,S.diff).map(text)));
-  stage.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const i=b.dataset.cat,h=S.cats.includes(i);S.cats=h?S.cats.filter(x=>x!==i):[...S.cats,i];b.setAttribute('aria-pressed',!h);keep('set',S);left()});
+  Cats.pick($('cats'),{all:allCats(),sel:S.cats,sub:c=>Cats.qs(c.qs.length),on:s=>{S.cats=s;keep('set',S);left()}});
   stage.querySelectorAll('[data-seg]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.seg]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));keep('set',S);left()});
   $('b-make').onclick=async()=>{
     const er=t=>{$('e').hidden=!t;$('e').textContent=t};er('');
-    if(!S.cats.length)return er('اختر فئة وحدة على الأقل.');
     if(!allCats().filter(c=>S.cats.includes(c.id)).flatMap(c=>level(c,S.diff)).length)return er('ما فيه أسئلة بهذه الاختيارات.');
     if(!solo)saveMe();beep([520,0]);
     G={code:String(10000+Math.random()*89999|0),r:0,ph:'lobby',i:0,qs:[],t:0,pl:{},ban:[],solo:!!solo,cats:S.cats,n:S.n,dur:S.dur,diff:S.diff};
@@ -236,7 +235,7 @@ function hostView(){
   const q=G.qs[G.i],rev=G.ph==='rev',act=q&&(G.ph==='ready'||G.ph==='q'||rev);
   const v={ph:G.ph,r:G.r,i:G.i,n:G.ph==='lobby'?G.n:G.qs.length,dur:G.dur,pl:Object.values(G.pl).map(p=>({i:p.i,n:p.n,a:p.a,s:p.s,on:p.on?1:0,...(G.ph==='q'?{d:p.ans!=null?1:0}:{}),...(rev?{g:p.g,k:p.ans??-1,ms:p.ms|0}:{}),...(G.ph==='end'?{ok:p.ok||0}:{})}))};
   if(act){v.cat=q.cat;v.m=q.m}if(q&&(G.ph==='q'||rev)){v.q=q.q;v.o=q.o;v.el=Date.now()-G.t}if(rev)v.c=q.c;
-  if(G.ph==='lobby')v.cats=allCats().filter(c=>G.cats.includes(c.id)).map(c=>c.name.slice(0,24)).slice(0,8);
+  if(G.ph==='lobby')v.cats=allCats().filter(c=>G.cats.includes(c.id)).map(c=>c.name.slice(0,24)).slice(0,30);
   return v}
 function commit(){if(!G.solo)tab('live',{host:1,G,at:Date.now()});V=hostView();net?.send(V);draw()}
 
