@@ -33,10 +33,10 @@ const GAMES=[
  a:art(`<path fill="#5a2a61" d="M52 150c0-26 196-26 196 0v24c0 32-196 32-196 0z"/><ellipse cx="150" cy="149" rx="95" ry="21" fill="#7a4482"/><path fill="#ffd93b" d="M78 146c0-54 28-82 72-82s72 28 72 82c0 17-144 17-144 0z"/><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" d="M184 84c13 9 20 21 23 36"/><text x="150" y="130" text-anchor="middle" font-size="58" fill="#2a0f2e" stroke="none">؟</text><g stroke="none"><use href="#m-game" x="2" y="6" width="98" height="98"/><use href="#m-anime" x="200" y="0" width="100" height="100"/><use href="#m-movie" x="212" y="126" width="88" height="88"/><use href="#m-tv" x="0" y="124" width="90" height="90"/></g>`)},
 {u:'lawha.html',c:'#25c7b0',n:'لوحة التحدي',p:'فريقين، ست فئات، و36 سؤال كل ما زادت نقاطه صعب.',i:'فريقين، على شاشة وحدة',
  a:art(tile(22,14,200,'#fff')+tile(111,14,200,'#ff8fb1')+tile(200,14,200,'#fff')+tile(22,78,400,'#7cc8ff')+tile(111,78,400,'#fff')+tile(200,78,400,'#ff8fb1')+tile(22,142,600,'#fff')+tile(111,142,600,'#7cc8ff')+tile(200,142,600,'#ffd93b')+'<g stroke="none"><use href="#m-hist" x="-34" y="158" width="76" height="76"/><use href="#m-gen" x="254" y="-34" width="76" height="76"/></g>')},
-{u:'huroof.html',c:'#ffd93b',n:'وصّل الحروف',p:'كل حرف له سؤال، والفريق اللي يوصّل ضلعيه أول يفوز.',i:'فريقين، على شاشة وحدة',
+{u:'huroof.html',c:'#ffd93b',n:'وصّل الحروف',p:'اللي يضغط الزر أول يجاوب، والفريق اللي يوصّل ضلعيه يفوز.',i:'فريقين، شاشة وحدة وجوالاتكم أزرار',
  a:art(hex(80,50,'م','#fff')+hex(150,50,'ل','#ff7a5c')+hex(220,50,'ق','#fff')+hex(115,110,'ع','#ff7a5c')+hex(185,110,'ن','#7cc8ff')+hex(45,110,'س','#7cc8ff')+hex(255,110,'ب','#fff')+hex(80,170,'ح','#ff7a5c')+hex(150,170,'د','#fff')+hex(220,170,'ر','#7cc8ff'))}
 ];
 $('games').innerHTML=GAMES.map(g=>`<a href="${g.u}" style="--c:${g.c}"><span class="art">${g.a}</span><h2>${g.n}</h2><p>${g.p}</p><small>${g.i}</small><span class="btn">العب</span></a>`).join('');
-$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5)location.href='jawab.html#'+c;else $('i-code').focus()};
+$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5||c.length===4)location.href=(c.length===4?'huroof':'jawab')+'.html#'+c;else $('i-code').focus()};
 }
 </script></body></html>

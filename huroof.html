@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><title>وصّل الحروف</title><meta name="description" content="لعبة حروف بين فريقين: جاوبوا بالحرف ووصّلوا ضلعيكم أول.">
+<html lang="ar" dir="rtl"><head><title>وصّل الحروف</title><meta name="description" content="لعبة حروف بين فريقين: افتحوا غرفة، واللي يضغط الزر أول يجاوب، ووصّلوا ضلعيكم.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css">
@@ -14,62 +14,194 @@ body{background:var(--sun);--a:#ff7a5c;--b:#7cc8ff}
 .pan{display:grid;gap:14px;text-align:center;min-height:290px;align-content:center}.hd{display:flex;align-items:center;justify-content:space-between}.hd .big{font-size:clamp(54px,4vw,96px)}
 .qq{font-size:clamp(20px,2.1vw,52px);font-weight:700;line-height:1.45;overflow-wrap:anywhere}.an{font-size:clamp(26px,2.8vw,68px);font-weight:700;background:var(--ok);border:4px solid var(--plum);border-radius:14px;padding:2px 14px;justify-self:center}
 @media(max-width:820px){.play{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}#hx{max-height:none;max-width:520px;margin:auto}.pan{min-height:0}.side{order:0}.ts{order:-1}.top b{font-size:22px}}
+.bz{min-height:clamp(96px,13vh,170px);border:4px solid var(--plum);border-radius:24px;font:400 clamp(26px,2.4vw,44px)/1.15 Lalezar,Tahoma;box-shadow:0 8px 0 var(--plum);touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;padding:8px 12px;color:var(--plum)}.bz.a{background:var(--a)}.bz.b{background:var(--b)}
+.bz:active{transform:translateY(6px);box-shadow:0 2px 0 var(--plum)}.bz:disabled{opacity:.35;box-shadow:none;transform:none;cursor:default}
+.kb{font-size:14px;font-weight:600}@media(hover:none){.kb{display:none}}
+.lk{border:4px solid var(--plum);border-radius:18px;padding:10px 14px;font-weight:700}.lk .big{font-size:clamp(30px,2.8vw,60px)}
+.code{font:400 clamp(64px,14vw,116px)/1 Lalezar,Tahoma;letter-spacing:.06em;direction:ltr;user-select:all}
+.join{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}.qr{width:160px;height:160px}.qr svg{width:100%;height:100%}
+.tm{border:4px solid var(--plum);border-radius:18px;padding:10px 14px;min-height:120px;overflow-wrap:anywhere}.tm p{font-weight:600}
+.err{background:#fff;border:3px solid var(--plum);border-radius:14px;padding:10px 14px;font-weight:600}
+.ph{flex:1;width:100%;max-width:560px;margin-inline:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:14px;text-align:center}.ph .bz{flex:1;min-height:240px;font-size:64px;border-width:6px;border-radius:40px}.ph .bz small{display:block;font:600 18px/1.4 "Readex Pro",Tahoma}
+.ph .msg{flex:1;display:grid;align-content:center;justify-items:center;gap:10px;border:6px solid var(--plum);border-radius:40px;padding:20px;background:#fff;overflow-wrap:anywhere}.ph .msg .big{font-size:46px}.ph .qq{font-size:20px}
 </style></head><body>
-<header class="top"><b>وصّل الحروف</b><a class="link" href="./">كل الألعاب</a><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
+<header class="top"><b>وصّل الحروف</b><a class="link" href="./">كل الألعاب</a><span id="rc" hidden></span><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button><button class="link" id="b-out" type="button" hidden>خروج</button></header>
 <main id="stage"></main>
-<script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script>
+<script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="room.js"></script>
 <script>
 {
-const st=$('stage'),R=50,W=Math.sqrt(3)*R;let T=keep('hr.game'),tick=0;
+const st=$('stage'),HR=50,W=Math.sqrt(3)*HR;let T=keep('hr.game'),tick=0;
+const PRE='toagh-huroof-v1-',NAMES=['الفريق الأول','الفريق الثاني'],ANS=10;
+const tab=(k,v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k));v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const digits=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');
+/* R: غرفتنا لما نكون الشاشة الرئيسية. P: اتصالنا لما نكون جوال */
+let R=null,P=null,lastR=0,lock=null;
+const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if((R||P)&&document.visibilityState==='visible')wake()});
 const save=()=>keep('hr.game',T),stop=()=>{clearInterval(tick);tick=0};
-const bars=on=>{$('b-new').hidden=!on;$('b-undo').hidden=!on||!T?.hist.length};
-function setup(){
-  stop();bars(false);const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30;
+const bars=on=>{$('b-new').hidden=!on;$('b-undo').hidden=!on||!T?.hist.length;$('b-out').hidden=!P;$('rc').hidden=!R;$('rc').innerHTML=R?`رمز الغرفة: <b dir="ltr" style="font-size:inherit">${R.code}</b>`:''};
+function setup(msg=''){
+  stop();bars(false);st.onclick=st.onkeydown=null;if(R){R.scr='lobby';tell()}const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30,bz=S.bz??1;
   st.innerHTML=`<div class="wrapx"><h2>جهّزوا اللعبة</h2>${T?'<button class="btn" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}
   <div class="card"><div class="grid2"><div><label class="lab" for="n0">من فوق لتحت</label><input class="in" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}" style="background:var(--a)"></div><div><label class="lab" for="n1">من اليمين لليسار</label><input class="in" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}" style="background:var(--b)"></div></div>
-  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<div id="left"></div></div>
-  <button class="btn" id="b-go" type="button">ابدؤوا</button>
-  <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div>`;
+  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<span class="lab">طريقة الجواب</span>${seg('bz',bz,[[1,'الأسرع يضغط'],[0,'بدون أزرار']])}<div id="left"></div></div>
+  <p class="err" id="e" role="alert" ${msg?'':'hidden'}>${esc(msg)}</p>
+  <button class="btn sun" id="b-room" type="button">${R?'ارجعوا للغرفة':'افتحوا غرفة بالجوالات'}</button><button class="btn" id="b-go" type="button">${R?'ابدؤوا لعبة جديدة':'ابدؤوا على هذي الشاشة'}</button>${R?'<button class="link" id="b-close" type="button">اقفلوا الغرفة</button>':'<form class="card" id="f-code"><label class="lab" for="i-code">عندكم رمز غرفة؟</label><div class="row"><input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="1234" style="text-align:center;letter-spacing:3px"><button class="btn" type="submit">ادخل</button></div></form>'}
+  <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. الشاشة هذي للوحة، وكل واحد يدخل الغرفة من جواله ويختار فريقه. لما يطلع السؤال، اللي يضغط الزر أول يقول الجواب. إذا غلط، تروح الفرصة للفريق الثاني. وتقدرون تلعبون بدون جوالات بالزرين اللي على الشاشة. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div>`;
   Seen.bar($('left'),()=>Object.values(LETTERS).flat().map(x=>x[0]));
-  segs(st,(k,v)=>k==='z'?z=v:time=v);
-  if($('b-res'))$('b-res').onclick=play;
-  $('b-go').onclick=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||['الفريق الأول','الفريق الثاني'][i]);keep('hr.set',{z,time,n});T={n,w:[0,0],z,time,hist:[]};round()};
+  segs(st,(k,v)=>k==='z'?z=v:k==='bz'?bz=v:time=v);
+  if($('b-res'))$('b-res').onclick=()=>{if(R){T.buzz=1;R.scr='play'}play()};
+  const cfg=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||NAMES[i]);keep('hr.set',{z,time,n,bz})};
+  $('b-go').onclick=()=>{cfg();begin()};
+  $('b-room').onclick=async()=>{cfg();if(R)return lobby();const b=$('b-room');b.disabled=true;b.textContent='نفتح الغرفة…';
+    try{await openRoom(String(1000+Math.random()*9000|0));lobby()}catch(x){R=null;setup(Room.WHY[x.k]||Room.WHY.net)}};
+  if($('b-close'))$('b-close').onclick=()=>{closeRoom();setup()};
+  if($('f-code'))$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value);if(c.length===5)location.href='jawab.html#'+c;else if(c.length===4)joinForm(c);else $('i-code').focus()};
 }
+const conf=()=>({z:5,time:30,n:NAMES,bz:1,...keep('hr.set')});
+function begin(){const{z,time,n,bz}=conf();T={n,w:[0,0],z,time,buzz:R?1:bz,hist:[]};if(R)R.scr='play';round()}
+
+/* ===== الغرفة: الشاشة الرئيسية ===== */
+async function openRoom(code,resume){
+  const on={players:sync,fresh:view};let net;stop();
+  for(let k=0;;k++)try{net=await Room.host(PRE,code,on,resume);break}catch(x){if(x.k!=='taken'||resume||k>3)throw x;code=String(1000+Math.random()*9000|0)}
+  R={code,net,pl:[],scr:'lobby'};wake();
+}
+function closeRoom(){R?.net.close();R=null;tab('hr.live',null);lock?.release?.().catch(()=>{});lock=null}
+/* اللي يشوفه الجوال. الجواب ما ينرسل إلا بعد ما ينكشف */
+function view(){
+  const g=R.scr==='play'&&T,v={n:g?T.n:conf().n,ph:'lobby',pl:R.pl.map(({i,n,t})=>({i,n,t}))};
+  if(!g)return v;
+  const u=T.cur,c=u&&T.g[u.i];Object.assign(v,{w:T.w,turn:T.turn,ph:'wait'});
+  if(T.win){v.ph='win';v.t=T.win.t}
+  else if(c&&c.o<0){const[q,a]=LETTERS[c.l][u.k];Object.assign(v,{l:c.l,q,out:u.out||[]});
+    if(u.show){v.ph='show';v.a=a}else if(u.by!=null){v.ph='lock';v.by=u.by;v.who=u.who;v.wi=u.wi}else if(!u.left)v.ph='late';else{v.ph='q';v.r=u.r}}
+  return v}
+function tell(){if(!R)return;tab('hr.live',{host:1,code:R.code,scr:R.scr,at:Date.now()});R.net.send(view())}
+function sync(list){
+  if(!R)return;const ids=new Set(),pl=[];
+  for(const p of list){if(typeof p?.i!=='string'||pl.length>=30)continue;const i=p.i.slice(0,12);if(ids.has(i))continue;ids.add(i);pl.push({i,n:String(p.n||'لاعب').slice(0,14),t:p.t===0||p.t===1?p.t:-1,b:p.b})}
+  pl.sort((a,b)=>a.i<b.i?-1:1);
+  const key=l=>JSON.stringify(l.map(({i,n,t})=>[i,n,t])),ch=key(pl)!==key(R.pl);R.pl=pl;
+  /* الترتيب بوقت الوصول: أول ضغطة توصل تقفل الباقين */
+  const u=R.scr==='play'&&T?.cur,h=u&&u.r&&pl.find(p=>p.t>=0&&p.b===u.r&&can(p.t));
+  if(h)buzz(h.t,h.n,h.i);else if(ch){tell();people()}}
+const mates=t=>R.pl.filter(p=>p.t===t).map(p=>`<bdi>${esc(p.n)}</bdi>`).join('، ');
+function people(){
+  for(const t of[0,1]){const e=$('pl'+t);if(e)e.innerHTML=mates(t)||(R.scr==='play'?'':'بانتظار لاعبين…')}
+  const e=$('pl-');if(e){const m=mates(-1);e.innerHTML=m?'يختارون فريقهم: '+m:''}}
+function lobby(){
+  stop();R.scr='lobby';bars(false);$('b-new').hidden=false;st.onclick=st.onkeydown=null;const n=conf().n,web=/^http/.test(location.protocol),url=location.href.split('#')[0]+'#'+R.code;
+  st.innerHTML=`<div class="wrapx"><h2>ادخلوا الغرفة</h2><div class="card join"><div><span class="lab">رمز الغرفة</span><div class="code">${R.code}</div></div>${web?'<div class="qr" id="qr"></div>':''}</div>
+  ${web?'<button class="btn" id="b-copy" type="button">انسخوا رابط الدعوة</button>':''}<p>امسحوا الكود من جوالاتكم أو اكتبوا الرمز في صفحة اللعبة، وكل واحد يختار فريقه.</p>
+  <div class="grid2">${n.map((x,t)=>`<div class="tm" style="background:var(--${'ab'[t]})"><h3>${esc(x)}</h3><p id="pl${t}"></p></div>`).join('')}</div><p id="pl-"></p>
+  <button class="btn sun" id="b-start" type="button">ابدؤوا اللعب</button><p>فريق بدون جوال؟ يقدر يضغط زره من هذي الشاشة.</p></div>`;
+  people();tell();if(web)Room.qr($('qr'),url);
+  if(web)$('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('b-copy').textContent='انتسخ الرابط'}catch{$('b-copy').textContent=url}};
+  $('b-start').onclick=begin}
+
+/* ===== زر الأسرع ===== */
+const arm=u=>{u.r=lastR=Math.max(Date.now(),lastR+1);u.by=null;u.who='';return u};
+const can=t=>{const u=T?.cur;return!!(T?.buzz&&!T.win&&u&&u.r&&T.g[u.i].o<0&&u.by==null&&!u.show&&u.left&&!u.out.includes(t))};
+function buzz(t,who='',wi=''){if(!can(t))return;const u=T.cur;Object.assign(u,{by:t,who,wi,al:ANS});at0=Date.now();beep([t?520:780,0,.25],[t?390:1040,.12,.3]);play()}
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||P||!st.querySelector('.play')||/INPUT|TEXTAREA/.test(e.target.tagName))return;const t={KeyL:0,KeyA:1}[e.code];if(t!=null)buzz(t)});
+/* ضغطات الحماس بعد القفل ما تحسب على أزرار الحكم اللي تطلع مكان الزر */
+let hold=false,at0=0;
+addEventListener('pointerup',()=>setTimeout(()=>hold=false,60));addEventListener('pointercancel',()=>hold=false);
+st.addEventListener('click',e=>{if(!P&&(hold||Date.now()-at0<700)){e.stopPropagation();e.preventDefault()}},true);
+const other=()=>({...nextQ(T.g[T.cur.i].l),left:T.time,show:0,out:[]});
+
+/* ===== الجوال ===== */
+const myId=tab('hr.id')||Math.random().toString(36).slice(2,12);tab('hr.id',myId);
+function joinForm(code,msg=''){
+  leave();stop();bars(false);st.onclick=st.onkeydown=null;
+  st.innerHTML=`<form class="wrapx" id="f-join"><h2>ادخل الغرفة</h2><div class="card"><label class="lab" for="i-c">رمز الغرفة</label><input class="in" id="i-c" inputmode="numeric" maxlength="7" autocomplete="off" value="${esc(code)}" style="font-size:26px;text-align:center;letter-spacing:4px"><label class="lab" for="i-n" style="margin-top:16px">اسمك</label><input class="in" id="i-n" maxlength="14" autocomplete="off" value="${esc(keep('hr.me')||'')}"></div><p class="err" id="e" role="alert" ${msg?'':'hidden'}>${esc(msg)}</p><button class="btn sun" type="submit">ادخل</button><button class="link" id="b-home" type="button">افتحوا لعبة جديدة</button></form>`;
+  $('b-home').onclick=()=>{clearHash();setup()};
+  $('f-join').onsubmit=e=>{e.preventDefault();const c=digits($('i-c').value);if(c.length!==4){$('e').hidden=false;$('e').textContent='رمز هذي اللعبة أربعة أرقام.';return}keep('hr.me',$('i-n').value.trim()||'لاعب');beep([520,0]);enter(c,-1)};
+}
+const clearHash=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+function leave(){P?.net?.close();P=null;tab('hr.live',null);lock?.release?.().catch(()=>{});lock=null}
+const pkt=()=>({i:myId,n:keep('hr.me')||'لاعب',t:P.t,b:P.b});
+async function enter(code,t){
+  const me=P={code,t,b:0,v:null,lost:false,key:''};stop();bars(false);st.onclick=st.onkeydown=null;st.innerHTML='<div class="ph"><div class="msg"><p class="big">ندخلك الغرفة…</p></div></div>';wake();
+  const fail=k=>{if(P===me)joinForm(code,Room.WHY[k]||Room.WHY.net)};
+  try{const n=await Room.join(PRE,code,{fail,host(v){if(P!==me||!Array.isArray(v.n))return;me.v=v;me.lost=false;tab('hr.live',{code,t:me.t,at:Date.now()});phone()},lost(){if(P===me&&!me.lost){me.lost=true;phone()}}},pkt());
+    if(P===me)me.net=n;else n.close()}catch(x){fail(x.k)}
+}
+function phone(){
+  const v=P.v,t=P.t,key=JSON.stringify([v,t,P.b,P.lost,P.sw]);if(!v||key===P.key)return;
+  const was=P.ph;P.key=key;P.ph=v.ph;
+  const msg=(big,sub='',bg='#fff')=>`<div class="msg" style="background:${bg}"><p class="big">${big}</p>${sub?`<p class="qq">${sub}</p>`:''}</div>`,nm=x=>esc(v.n[x]),col=x=>`var(--${'ab'[x]})`;
+  let h;
+  if(P.lost)h=msg('انقطع الاتصال','نحاول نرجّعك للغرفة…');
+  else if(t<0||P.sw)h=`<h2>اختر فريقك</h2>${[0,1].map(x=>`<button class="bz ${'ab'[x]}" data-t="${x}" type="button" style="min-height:120px;font-size:40px">${nm(x)}<small>${v.pl.filter(p=>p.t===x).map(p=>`<bdi>${esc(p.n)}</bdi>`).join('، ')||'ما فيه أحد للحين'}</small></button>`).join('')}`;
+  else{
+    const q=v.q?`<div><h3>حرف ${esc(v.l)}</h3><p class="qq">${esc(v.q)}</p></div>`:'';
+    if(v.ph==='q')h=q+(v.out.includes(t)?msg('غلط!','الفرصة الحين عند '+nm(1-t)):P.b===v.r?msg('ضغطت!','',col(t)):`<button class="bz ${'ab'[t]}" id="b-bz" type="button">اضغط!${v.out.length?'<small>الفرصة لكم لحالكم</small>':''}</button>`);
+    else if(v.ph==='lock')h=q+(v.by===t?msg(v.wi===myId?'أنت الأسرع!':'فريقك الأسرع!',v.wi===myId?'قول جوابك الحين':v.who?`<bdi>${esc(v.who)}</bdi> يجاوب`:'جاوبوا الحين',col(t)):msg('سبقوكم!',`${v.who?`<bdi>${esc(v.who)}</bdi> من `:''}${nm(v.by)} يجاوب`,col(v.by)));
+    else if(v.ph==='late')h=q+msg('خلص الوقت');
+    else if(v.ph==='show')h=q+msg(esc(v.a),'هذا الجواب','var(--ok)');
+    else if(v.ph==='win')h=msg(v.t===t?'فزتوا!':'فاز '+nm(v.t),v.t===t?'وصّلتوا ضلعيكم':'الجولة الجاية لكم',col(v.t));
+    else if(v.ph==='wait')h=msg('استعدوا',(v.turn===t?'فريقك يختار حرف':nm(v.turn)+' يختارون حرف'));
+    else h=msg('أنت في الغرفة','ننتظر الشاشة الرئيسية تبدأ اللعب');
+    h=`<div class="ts"><div style="--t:${col(t)}">فريقك<h3>${nm(t)}</h3></div><div style="--t:#fff"><small>النتيجة</small>${v.w?[0,1].map(x=>`<div>${nm(x)}: ${+v.w[x]}</div>`).join(''):'<h3>ما بدأنا</h3>'}</div></div>`+h+(v.ph==='lobby'||v.ph==='wait'?'<button class="link" id="b-sw" type="button">غيّر الفريق</button>':'')}
+  st.innerHTML=`<div class="ph" aria-live="polite">${h}</div>`;
+  if(was!==v.ph&&!P.lost){if(v.ph==='q'&&t>=0)navigator.vibrate?.(40);if(v.ph==='win')v.t===t?WIN():BAD()}
+  const b=$('b-bz');if(b)b.onpointerdown=b.onclick=()=>{if(P.b===v.r)return;P.b=v.r;P.net?.send(pkt());beep([780,0]);navigator.vibrate?.(60);phone()};
+  st.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{P.t=+b.dataset.t;P.sw=0;tab('hr.live',{code:P.code,t:P.t,at:Date.now()});P.net?.send(pkt());beep([520,0]);phone()});
+  if($('b-sw'))$('b-sw').onclick=()=>{P.sw=1;phone()};
+}
+$('b-out').onclick=()=>{leave();clearHash();setup()};
+
+/* ===== اللعبة ===== */
 function round(){T.g=shuf(Object.keys(LETTERS)).slice(0,T.z*T.z).map(l=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=null;T.hist=[];beep([440,0],[660,.12]);play()}
 const near=i=>{const z=T.z,r=i/z|0,c=i%z,s=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+s],[r-1,c+s],[r+1,c-1+s],[r+1,c+s]].filter(([y,x])=>y>=0&&x>=0&&y<z&&x<z).map(([y,x])=>y*z+x)};
 /* فريق 0 يوصّل فوق بتحت، وفريق 1 يوصّل الجانبين */
 function path(t){const z=T.z,from=new Map(),qu=[];T.g.forEach((c,i)=>{if(c.o===t&&(t?i%z===0:i<z)){from.set(i,-1);qu.push(i)}});
   while(qu.length){const i=qu.shift();if(t?i%z===z-1:i>=z*(z-1)){const p=[];for(let k=i;k>=0;k=from.get(k))p.push(k);return p}for(const n of near(i))if(T.g[n].o===t&&!from.has(n)){from.set(n,i);qu.push(n)}}return null}
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
-$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist}=T;T={...JSON.parse(hist.pop()),hist};play()};
+$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist}=T;T={...JSON.parse(hist.pop()),hist};if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()};
 function nextQ(l){const[x]=Seen.order(LETTERS[l].map((x,k)=>({t:x[0],k})),x=>x.t),old=!Seen.fresh(x.t);Seen.mark(x.t);return{k:x.k,old}}
 function svg(){
-  const z=T.z,at=(r,c)=>[c*W+(r&1?W/2:0),r*R*1.5],hx=(x,y,f,k='')=>`<path ${k} fill="${f}" stroke="#2a0f2e" stroke-width="5" stroke-linejoin="round" d="M${x} ${y-R}l${W/2} ${R/2}v${R}l${-W/2} ${R/2}l${-W/2} ${-R/2}v${-R}z"/>`;let s='';
+  const z=T.z,at=(r,c)=>[c*W+(r&1?W/2:0),r*HR*1.5],hx=(x,y,f,k='')=>`<path ${k} fill="${f}" stroke="#2a0f2e" stroke-width="5" stroke-linejoin="round" d="M${x} ${y-HR}l${W/2} ${HR/2}v${HR}l${-W/2} ${HR/2}l${-W/2} ${-HR/2}v${-HR}z"/>`;let s='';
   for(let c=-1;c<=z;c++)for(const r of[-1,z]){const[x,y]=at(r,c);s+=hx(x,y,'var(--a)')}
   for(let r=0;r<z;r++)for(const c of[-1,z]){const[x,y]=at(r,c);s+=hx(x,y,'var(--b)')}
   T.g.forEach((c,i)=>{const[x,y]=at(i/z|0,i%z),f=['var(--a)','var(--b)'][c.o]||'#fff';s+=`<g class="c ${T.cur?.i===i?'sel':''} ${T.win?.p.includes(i)?'win':''}" data-i="${i}" role="button" tabindex="0" aria-label="حرف ${c.l}${c.o>=0?'، '+esc(T.n[c.o]):''}">${hx(x,y,f)}<text x="${x}" y="${y+17}" text-anchor="middle" fill="#2a0f2e">${c.l}</text></g>`});
-  const x0=-W*1.02,x1=(z-1)*W+W/2+W*1.02,y0=-R*1.62,y1=(z-1)*R*1.5+R*1.62;
+  const x0=-W*1.02,x1=(z-1)*W+W/2+W*1.02,y0=-HR*1.62,y1=(z-1)*HR*1.5+HR*1.62;
   return`<svg id="hx" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="group" aria-label="لوحة الحروف">${s}</svg>`}
+const bzHtml=u=>u.by!=null?`<div class="lk" style="background:var(--${'ab'[u.by]})"><p class="big">${esc(T.n[u.by])} أول!</p><p>${u.al?`${u.who?`<bdi>${esc(u.who)}</bdi>، قول`:'قولوا'} الجواب`:'خلص وقت الجواب'}</p></div><div class="row"><button class="btn sun" data-w="${u.by}" type="button">صح</button><button class="btn" id="b-no" type="button">غلط</button></div><div class="row"><button class="btn" id="b-show" type="button">أظهر الجواب</button><button class="btn" id="b-other" type="button">سؤال ثاني</button></div>`
+  :`${u.left?`<p>${u.out.length?`غلط! الفرصة لـ ${esc(T.n[1-u.out[0]])}`:'اللي يضغط أول يجاوب'}</p>`:'<p>خلص الوقت وما ضغط أحد.</p>'}<div class="grid2">${T.n.map((n,i)=>`<button class="bz ${'ab'[i]}" data-b="${i}" type="button" ${can(i)?'':'disabled'}>${esc(n)}</button>`).join('')}</div>${u.left?`<p class="kb">من الكيبورد: حرف L لـ ${esc(T.n[0])}، وحرف A لـ ${esc(T.n[1])}</p>`:''}<div class="row"><button class="btn" id="b-show" type="button">أظهر الجواب</button><button class="btn" id="b-other" type="button">سؤال ثاني</button></div><button class="link" id="b-x" type="button">غيّروا الحرف</button>`;
 function play(){
-  stop();bars(true);save();const u=T.cur,c=u&&T.g[u.i],q=c&&u.k!=null&&LETTERS[c.l][u.k];
-  st.innerHTML=`<div class="play">${svg()}<div class="side"><div class="ts">${T.n.map((n,i)=>`<div style="--t:var(--${'ab'[i]})">${esc(n)}<div class="big">${T.w[i]}</div><small>${i?'يمين ويسار':'فوق وتحت'}</small></div>`).join('')}</div><div class="card pan">${
+  stop();bars(true);save();tell();const u=T.cur,c=u&&T.g[u.i],q=c&&u.k!=null&&LETTERS[c.l][u.k];
+  st.innerHTML=`<div class="play">${svg()}<div class="side"><div class="ts">${T.n.map((n,i)=>`<div style="--t:var(--${'ab'[i]})">${esc(n)}<div class="big">${T.w[i]}</div><small>${i?'يمين ويسار':'فوق وتحت'}</small>${R?`<small id="pl${i}"></small>`:''}</div>`).join('')}</div><div class="card pan">${
     T.win?`<h2>الفايز ${esc(T.n[T.win.t])}!</h2><p>وصّلوا ضلعيهم وكسبوا الجولة.</p><button class="btn sun" id="b-round" type="button">جولة جديدة</button>`
     :!u?`<h3>يختار ${esc(T.n[T.turn])}</h3><p>اضغطوا على حرف من اللوحة.</p>`
     :c.o>=0?`<h3>خلية ${c.l} مع ${esc(T.n[c.o])}</h3><div class="row"><button class="btn" id="b-free" type="button">فضّوا الخلية</button><button class="btn" id="b-x" type="button">رجوع</button></div>`
-    :`<div class="hd"><span class="big">${c.l}</span><span class="big" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.old?'<p>خلصت أسئلة هذا الحرف الجديدة، هذا سؤال طلع قبل.</p>':''}${u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="btn" id="b-other" type="button">سؤال ثاني</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
-  if(u&&c.o<0&&!u.show){const at=Date.now()+u.left*1000,p=()=>{$('sec').textContent=u.left};p();if(u.left)tick=setInterval(()=>{const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u.left)return;u.left=l;p();if(l<=3&&l)beep([880,0,.05]);if(!l){BAD();stop()}},200)}
-  const open=i=>{if(T.win)return;const x=T.g[i];push();T.cur=x.o>=0?{i}:{i,...nextQ(x.l),left:T.time,show:0};beep([520,0]);play();if(innerWidth<=820)st.querySelector('.pan').scrollIntoView({behavior:'smooth',block:'nearest'})};
+    :`<div class="hd"><span class="big">${c.l}</span><span class="big" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.old?'<p>خلصت أسئلة هذا الحرف الجديدة، هذا سؤال طلع قبل.</p>':''}${T.buzz&&!u.show?bzHtml(u):u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="btn" id="b-other" type="button">سؤال ثاني</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
+  if(R)people();
+  if(u&&c.o<0&&!u.show){const K=u.by!=null?'al':'left',at=Date.now()+u[K]*1000,p=()=>{$('sec').textContent=u[K]};p();if(u[K])tick=setInterval(()=>{const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u[K])return;u[K]=l;p();if(l<=3&&l)beep([880,0,.05]);if(!l){BAD();stop();if(T.buzz)play()}},200)}
+  const open=i=>{if(T.win)return;const x=T.g[i];push();T.cur=x.o>=0?{i}:{i,...nextQ(x.l),left:T.time,show:0,out:[]};if(T.buzz&&x.o<0)arm(T.cur);beep([520,0]);play();if(innerWidth<=820)st.querySelector('.pan').scrollIntoView({behavior:'smooth',block:'nearest'})};
   st.onkeydown=e=>{const g=e.target.closest?.('.c');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+g.dataset.i)}};
+  st.querySelectorAll('.bz').forEach(b=>{b.onpointerdown=()=>{if(can(+b.dataset.b))hold=true;buzz(+b.dataset.b)};b.onclick=()=>buzz(+b.dataset.b)});
   st.onclick=e=>{const g=e.target.closest('.c'),w=e.target.closest('[data-w]'),id=e.target.id;
     if(g)open(+g.dataset.i);
     else if(w){const t=+w.dataset.w;push();c.o=t;T.turn=t;T.cur=null;const p=path(t);if(p){T.win={t,p};T.w[t]++;WIN()}else GOOD();play()}
+    else if(id==='b-no'){push();u.out.push(u.by);BAD();if(u.out.length>1){u.by=null;u.show=1}else{u.left=Math.max(u.left,ANS);arm(u)}play()}
     else if(id==='b-show'){u.show=1;beep([700,0]);play()}
-    else if(id==='b-other'){push();Object.assign(u,{...nextQ(c.l),left:T.time,show:0});beep([520,0]);play()}
+    else if(id==='b-other'){push();Object.assign(u,other());if(T.buzz)arm(u);beep([520,0]);play()}
     else if(id==='b-free'){push();c.o=-1;T.cur=null;play()}
     else if(id==='b-x'){T.cur=null;play()}
     else if(id==='b-round')round()};
 }
 $('b-new').onclick=()=>{stop();setup()};
-setup();
+const fromHash=()=>{const h=digits(location.hash);if(h.length===4&&!R&&!P){joinForm(h);return true}};
+addEventListener('hashchange',fromHash);
+/* تحديث الصفحة ما يضيّع الغرفة */
+const live=tab('hr.live');
+if(live?.host&&Date.now()-live.at<36e5){
+  st.innerHTML=`<div class="ph"><div class="msg"><p class="big">نرجّع غرفتكم ${esc(live.code)}…</p></div></div>`;
+  openRoom(live.code,true).then(()=>{if(live.scr==='play'&&T){T.buzz=1;R.scr='play';if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()}else lobby()}).catch(x=>{R=null;tab('hr.live',null);setup(Room.WHY[x.k]||Room.WHY.net)})}
+else if(live?.code&&Date.now()-live.at<36e5)enter(live.code,live.t);
+else if(!fromHash())setup();
 }
 </script></body></html>
