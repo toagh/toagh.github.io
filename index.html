@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><title>لمّة</title><meta name="description" content="ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف.">
+<html lang="ar" dir="rtl"><head><title>TOAGH</title><meta name="description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css">
@@ -7,7 +7,8 @@
 <style>
 body{background:var(--plum);color:#fff}
 header{padding:clamp(18px,3vw,34px) max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(56px,8vw,88px);line-height:.9;color:var(--sun)}header p{font-size:18px;font-weight:600;max-width:36ch;margin-top:8px}
+h1{font-size:clamp(56px,8vw,88px);line-height:.9;color:var(--sun)}header h1,header .en{text-align:right}header .en{color:var(--sun);font-weight:700}
+header p{font-size:18px;font-weight:600;max-width:36ch;margin-top:8px}
 form{display:flex;gap:10px;align-items:end;flex-wrap:wrap}form label{font-weight:700;display:grid;gap:6px;color:#fff}form .in{width:150px;text-align:center;letter-spacing:3px;color:var(--plum)}form .btn{box-shadow:0 5px 0 #000}
 .games{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .games a{display:flex;flex-direction:column;padding:20px clamp(18px,2.4vw,36px) 30px;color:var(--plum);text-decoration:none;background:var(--c);border:0 solid var(--plum);border-width:5px 0 0 5px;overflow:hidden}
@@ -16,10 +17,10 @@ form{display:flex;gap:10px;align-items:end;flex-wrap:wrap}form label{font-weight
 .games h2{font-size:clamp(34px,3.2vw,72px)}.games p{font-size:clamp(16px,1.05vw,24px);font-weight:600;margin:6px 0 4px}.games small{font-size:15px;margin-bottom:16px}.games .btn{align-self:start;margin-top:auto;min-width:130px}
 footer{padding:16px max(4vw,16px);font-size:14px;border-top:5px solid var(--plum);background:#1c0920}
 </style></head><body>
-<header><div><h1>لمّة</h1><p>ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش.</p></div>
+<header><div><h1 dir="ltr">TOAGH</h1><p class="en" dir="ltr">The One Arabic Games Hub</p><p>ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش.</p></div>
 <form id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form></header>
 <main class="games" id="games"></main>
-<footer>لمّة، ألعاب سهرة للأصحاب.</footer>
+<footer>TOAGH، ألعاب سهرة للأصحاب.</footer>
 <script src="common.js"></script>
 <script>
 {
