@@ -129,7 +129,7 @@ footer{background:var(--plum);color:#fff;padding:22px max(5vw,16px);font-size:14
 <div class="stage" id="stage" aria-live="polite"></div>
 </main>
 
-<script src="bank.js"></script>
+<script src="bank.js"></script><script src="seen.js"></script>
 <script>
 {
 /* ===== أدوات ===== */
@@ -257,10 +257,11 @@ function setup(solo){
   <div class="card"><span class="lab">عدد الأسئلة</span>${seg('n',[[10,'10'],[20,'20'],[30,'30']])}
   <span class="lab" style="margin-top:14px">وقت كل سؤال</span>${seg('dur',[[10,'10 ث'],[15,'15 ث'],[20,'20 ث'],[30,'30 ث']])}
   <span class="lab" style="margin-top:14px">الصعوبة</span>${seg('diff',[[0,'منوعة'],[1,'سهلة'],[2,'أصعب']])}
-  ${solo?'':`<span class="lab" style="margin-top:14px">هذا الجهاز</span>${seg('play',[[1,'ألعب منه'],[0,'شاشة عرض فقط']])}`}</div>
+  ${solo?'':`<span class="lab" style="margin-top:14px">هذا الجهاز</span>${seg('play',[[1,'ألعب منه'],[0,'شاشة عرض فقط']])}`}<div id="left"></div></div>
   ${solo?'':whoHtml()}<p class="err" id="e" role="alert" hidden></p><button class="btn sun" id="b-make" type="button">${solo?'ابدأ':'افتح الغرفة'}</button>`);
-  stage.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const i=b.dataset.cat,h=S.cats.includes(i);S.cats=h?S.cats.filter(x=>x!==i):[...S.cats,i];b.setAttribute('aria-pressed',!h);keep('set',S)});
-  stage.querySelectorAll('[data-seg]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.seg]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));keep('set',S)});
+  const left=Seen.bar($('left'),()=>allCats().filter(c=>S.cats.includes(c.id)).flatMap(c=>level(c,S.diff).map(text)));
+  stage.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const i=b.dataset.cat,h=S.cats.includes(i);S.cats=h?S.cats.filter(x=>x!==i):[...S.cats,i];b.setAttribute('aria-pressed',!h);keep('set',S);left()});
+  stage.querySelectorAll('[data-seg]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.seg]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));keep('set',S);left()});
   $('b-make').onclick=async()=>{
     const er=t=>{$('e').hidden=!t;$('e').textContent=t};er('');
     if(!S.cats.length)return er('اختر فئة وحدة على الأقل.');
@@ -280,15 +281,22 @@ async function openRoom(resume){
 }
 
 /* ===== صاحب الغرفة: هو الحكم ===== */
+const mk=({q},c)=>{const o=shuf(q.slice(2,6).filter(Boolean));return{cid:c.id,cat:c.name,m:c.m,q:q[1],o,c:o.indexOf(q[2])}};
+const text=x=>x.q[1];
 function pickQs(){
-  const seen=new Set(keep('seen')||[]),cats=allCats().filter(c=>G.cats.includes(c.id));
-  const piles=shuf(cats).map(c=>{const l=shuf(level(c,G.diff));return{c,l:[...l.filter(x=>!seen.has(x.id)),...l.filter(x=>seen.has(x.id))]}}).filter(p=>p.l.length);
-  const out=[];while(out.length<G.n&&piles.some(p=>p.l.length))for(const p of piles)if(p.l.length&&out.length<G.n){const{q,id}=p.l.shift(),o=shuf(q.slice(2,6).filter(Boolean));out.push({id,cat:p.c.name,m:p.c.m,q:q[1],o,c:o.indexOf(q[2])})}
-  const ids=out.map(x=>x.id);keep('seen',[...(keep('seen')||[]).filter(x=>!ids.includes(x)),...ids].slice(-240));
+  const piles=shuf(allCats().filter(c=>G.cats.includes(c.id))).map(c=>({c,l:Seen.order(level(c,G.diff),text)})),out=[];
+  for(const fresh of[true,false])while(out.length<G.n){let hit=false;for(const p of piles)if(out.length<G.n&&p.l.length&&(!fresh||Seen.fresh(text(p.l[0])))){out.push(mk(p.l.shift(),p.c));hit=true}if(!hit)break}
   return shuf(out);
 }
+/* سؤال ثاني: من نفس الفئة إذا باقي فيها جديد، وإلا من بقية الفئات المختارة */
+function swapQ(){
+  if(!G||G.ph!=='q')return;const cur=G.qs[G.i],on=new Set(G.qs.map(x=>x.q)),cs=allCats().filter(c=>G.cats.includes(c.id)),same=cs.filter(c=>c.id===cur.cid);
+  const all=[...same,...shuf(cs.filter(c=>!same.includes(c)))].map(c=>[Seen.order(level(c,G.diff).filter(x=>!on.has(text(x))),text)[0],c]).filter(x=>x[0]),hit=all.find(x=>Seen.fresh(text(x[0])))||all[0];
+  if(!hit){$('b-swap').textContent='ما فيه سؤال ثاني';return}
+  G.qs[G.i]=mk(...hit);G.r++;beep([520,0]);phase('ready');
+}
 function start(){G.r++;G.qs=pickQs();G.i=0;for(const p of Object.values(G.pl))Object.assign(p,{s:0,g:0,ok:0,ans:null});phase('ready')}
-function phase(ph){G.ph=ph;G.t=Date.now();if(ph==='ready')for(const p of Object.values(G.pl)){p.ans=null;p.g=0;p.ms=0}
+function phase(ph){G.ph=ph;G.t=Date.now();if(ph==='q')Seen.mark(G.qs[G.i].q);if(ph==='ready')for(const p of Object.values(G.pl)){p.ans=null;p.g=0;p.ms=0}
   if(ph==='rev'){const c=G.qs[G.i].c;for(const p of Object.values(G.pl)){p.g=p.ans===c?500+Math.round(500*Math.max(0,1-p.ms/(G.dur*1000))):0;p.s+=p.g;if(p.g)p.ok=(p.ok||0)+1}}
   commit()}
 const next=()=>{if(G.i+1<G.qs.length){G.i++;phase('ready')}else phase('end')};
@@ -353,7 +361,8 @@ function draw(){
   else if(V.ph==='q'){
     const el=Math.min(+V.el||0,V.dur*1000);
     if(fresh){shown=performance.now()-(host?0:Math.min(el,V.dur*1000));clearInterval(timer);
-      screen(`<div class="meta"><span>${pic(/^(game|anime|tv|movie|gen|hist|corp|own)$/.test(V.m)?V.m:'own')}سؤال ${V.i+1} من ${+V.n}</span><span class="big" id="sec"></span></div><div class="bar"><i style="animation-duration:${+V.dur}s;animation-delay:-${el/1000}s"></i></div><div class="card q" dir="rtl">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>`<button type="button" data-k="${k}"><i>${LET[k]}</i><span>${bdi(o)}</span></button>`).join('')}</div><p class="note" id="st"></p>`,key);
+      screen(`<div class="meta"><span>${pic(/^(game|anime|tv|movie|gen|hist|corp|own)$/.test(V.m)?V.m:'own')}سؤال ${V.i+1} من ${+V.n}</span><span class="big" id="sec"></span></div><div class="bar"><i style="animation-duration:${+V.dur}s;animation-delay:-${el/1000}s"></i></div><div class="card q" dir="rtl">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>`<button type="button" data-k="${k}"><i>${LET[k]}</i><span>${bdi(o)}</span></button>`).join('')}</div><p class="note" id="st"></p>${host?'<button class="btn sm" id="b-swap" type="button" style="align-self:center;min-width:150px">سؤال ثاني</button>':''}`,key);
+      if(host)$('b-swap').onclick=swapQ;
       stage.querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-k]');if(b)answer(+b.dataset.k)};
       const tick=()=>{const s=$('sec');if(!s)return clearInterval(timer);const l=Math.max(0,Math.ceil(V.dur-(performance.now()-shown)/1000));if(s.textContent!==String(l)){s.textContent=l;if(l<=3&&l>0)beep([880,0,.05])}};tick();timer=setInterval(tick,200)}
     const a=mine&&mine.r===V.r&&mine.q===V.i?mine.k:null;

@@ -27,7 +27,7 @@ body{background:var(--teal);--a:#ff8fb1;--b:#7cc8ff}
 </style></head><body>
 <header class="top"><b>لوحة التحدي</b><a class="link" href="./">كل الألعاب</a><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
 <main id="stage"></main>
-<script src="common.js"></script><script src="bank.js"></script>
+<script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script>
 <script>
 {
 const st=$('stage'),VAL=[200,200,400,400,600,600],HELP={opt:'أربع خيارات',dbl:'دبل',cut:'خصم'};
@@ -41,21 +41,27 @@ function setup(){
   stop();bars(false);const all=cats(),S=keep('lw.set')||{};let sel=(S.sel||all.slice(0,6).map(c=>c.id)).filter(i=>all.some(c=>c.id===i)).slice(0,6),time=S.time||60;
   st.innerHTML=`<div class="wrapx"><h2>جهّزوا اللعبة</h2>${T&&!T.over?'<button class="btn sun" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}
   <div class="card"><div class="grid2"><div><label class="lab" for="n0">الفريق الأول</label><input class="in" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}" style="background:var(--a)"></div><div><label class="lab" for="n1">الفريق الثاني</label><input class="in" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}" style="background:var(--b)"></div></div><span class="lab">وقت السؤال</span>${seg('time',time,[[30,'30 ث'],[60,'60 ث'],[90,'90 ث']])}</div>
-  <div class="card"><span class="lab" id="cnt"></span><div class="pick">${all.map(c=>`<button type="button" data-c="${esc(c.id)}">${pic(c.m)}<span>${esc(c.name)}</span></button>`).join('')}</div></div>
+  <div class="card"><span class="lab" id="cnt"></span><div class="pick">${all.map(c=>`<button type="button" data-c="${esc(c.id)}">${pic(c.m)}<span>${esc(c.name)}</span></button>`).join('')}</div><div id="left"></div></div>
   <button class="btn sun" id="b-go" type="button">ابدؤوا</button>
-  <div class="card"><h3>كيف نلعب؟</h3><p>كل فريق يختار سؤال بدوره. إذا ما عرف، تنتقل الفرصة للفريق الثاني 15 ثانية. كل فريق عنده ثلاث مساعدات، وكل وحدة تُستخدم مرة: <b>أربع خيارات</b> تطلع لكم الإجابات، <b>دبل</b> يضاعف نقاط السؤال، و<b>خصم</b> ينقص نقاط السؤال من الفريق الثاني إذا جاوبتوا صح.</p></div></div>`;
-  const draw=()=>{$('cnt').textContent=`الفئات: اخترتوا ${sel.length} من 6`;$('b-go').disabled=sel.length!==6;st.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.c)))};draw();
+  <div class="card"><h3>كيف نلعب؟</h3><p>كل فريق يختار سؤال بدوره. إذا ما عرف، تنتقل الفرصة للفريق الثاني 15 ثانية. كل فريق عنده ثلاث مساعدات، وكل وحدة تُستخدم مرة: <b>أربع خيارات</b> تطلع لكم الإجابات، <b>دبل</b> يضاعف نقاط السؤال، و<b>خصم</b> ينقص نقاط السؤال من الفريق الثاني إذا جاوبتوا صح. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div>`;
+  const draw=()=>{$('cnt').textContent=`الفئات: اخترتوا ${sel.length} من 6`;$('b-go').disabled=sel.length!==6;st.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.c)));left()},left=Seen.bar($('left'),()=>all.filter(c=>sel.includes(c.id)).flatMap(c=>c.qs.map(q=>q[1])));draw();
   segs(st,(k,v)=>time=v);
   st.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=b.dataset.c;if(sel.includes(i))sel=sel.filter(x=>x!==i);else if(sel.length<6)sel.push(i);else{$('cnt').textContent='عندكم 6 فئات. شيلوا وحدة أول.';return}draw()});
   if($('b-res'))$('b-res').onclick=()=>T.cur?ask():board();
   $('b-go').onclick=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||['الفريق الأول','الفريق الثاني'][i]);keep('lw.set',{sel,time,n});make(sel.map(i=>all.find(c=>c.id===i)),n,time)};
 }
+/* أفضل سؤال لهذي النقاط: جديد بنفس الصعوبة، ثم جديد قريب منها، ثم الأقدم ظهوراً */
+const item=q=>({q:q[1],a:q[2],o:shuf(q.slice(2))});
+function best(c,v,skip){const d=v/200,far=q=>c.m==='own'?0:Math.abs(q[0]-d),l=Seen.order(c.qs.filter(q=>!skip.includes(q[1])),q=>q[1]),f=l.filter(q=>Seen.fresh(q[1]));return(f.length?f:l).reduce((a,q)=>!a||far(q)<far(a)?q:a,null)}
+function another(){
+  const u=T.cur,c=T.cats[u.x],q=c.q[u.y],src=cats().find(k=>k.id===c.id)||cats().find(k=>k.name===c.name),n=src&&best(src,q.v,T.cats.flatMap(k=>k.q.map(x=>x.q)));
+  if(!n){$('msg').textContent='ما فيه سؤال ثاني في هذه الفئة.';return}
+  push();u.old=!Seen.fresh(n[1]);Object.assign(q,item(n));Object.assign(u,{left:T.time,ph:0,show:0});Seen.mark(q.q);beep([520,0]);ask();
+}
 function make(cs,n,time){
-  let seen=keep('lw.seen')||[];const used=[];
-  const pick=c=>{const all=shuf(c.qs.map((q,i)=>({q,id:c.id+':'+q[1]}))),left=[...all.filter(x=>!seen.includes(x.id)),...all.filter(x=>seen.includes(x.id))],out=[];
-    for(const v of VAL){const d=v/200,k=c.m==='own'?0:[x=>x.q[0]===d&&!seen.includes(x.id),x=>x.q[0]===d,x=>Math.abs(x.q[0]-d)===1,()=>true].map(f=>left.findIndex(f)).find(i=>i>=0),x=left.splice(k,1)[0];used.push(x.id);out.push({v,q:x.q[1],a:x.q[2],o:shuf(x.q.slice(2)),done:0})}return out};
-  T={t:n.map(n=>({n,s:0,h:{opt:1,dbl:1,cut:1}})),cats:cs.map(c=>({name:c.name,m:c.m,q:pick(c)})),turn:0,time,cur:null,hist:[],over:0};
-  keep('lw.seen',[...seen.filter(x=>!used.includes(x)),...used].slice(-250));beep([440,0],[660,.12]);board();
+  const pick=c=>{const out=[];for(const v of VAL){const q=best(c,v,out.map(x=>x.q));out.push({v,...item(q),done:0})}return out};
+  T={t:n.map(n=>({n,s:0,h:{opt:1,dbl:1,cut:1}})),cats:cs.map(c=>({id:c.id,name:c.name,m:c.m,q:pick(c)})),turn:0,time,cur:null,hist:[],over:0};
+  beep([440,0],[660,.12]);board();
 }
 const teams=()=>`<div class="teams">${T.t.map((t,i)=>`<div class="team ${i===T.turn?'on':''}" style="--t:var(--${'ab'[i]})"><b>${esc(t.n)}<small>${i===T.turn?'دوركم':'&nbsp;'}</small></b><span class="big">${t.s}</span><span class="pm"><button type="button" data-pm="${i},100" aria-label="زد 100 لـ ${esc(t.n)}">+</button><button type="button" data-pm="${i},-100" aria-label="نقص 100 من ${esc(t.n)}">−</button></span><span class="hp">${Object.keys(HELP).map(h=>`<i class="${t.h[h]?'':'used'}">${HELP[h]}</i>`).join('')}</span></div>`).join('')}</div>`;
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
@@ -65,22 +71,23 @@ function board(){
   st.innerHTML=teams()+`<div class="bd">${T.cats.map((c,x)=>`<section><h3>${pic(c.m)}<span>${esc(c.name)}</span></h3><div>${c.q.map((q,y)=>`<button type="button" data-q="${x},${y}" ${q.done?'disabled':''} class="${q.done?'w'+q.by:''}" aria-label="${esc(c.name)} ${q.v}">${q.v}</button>`).join('')}</div></section>`).join('')}</div>`;
   st.onclick=e=>{const b=e.target.closest('[data-q]'),p=e.target.closest('[data-pm]');
     if(p){const[i,n]=p.dataset.pm.split(',').map(Number);push();T.t[i].s+=n;board()}
-    else if(b){const[x,y]=b.dataset.q.split(',').map(Number);push();T.cur={x,y,left:T.time,ph:0,use:{},show:0};beep([520,0]);ask()}};
+    else if(b){const[x,y]=b.dataset.q.split(',').map(Number);push();T.cur={x,y,left:T.time,ph:0,use:{},show:0,old:!Seen.fresh(T.cats[x].q[y].q)};Seen.mark(T.cats[x].q[y].q);beep([520,0]);ask()}};
 }
 function ask(){
   stop();bars(true);save();const u=T.cur,c=T.cats[u.x],q=c.q[u.y],me=T.t[T.turn],ot=T.t[1-T.turn];
   st.innerHTML=`<div class="ask"><div class="meta">${pic(c.m)}<span>${esc(c.name)}<br>${q.v}${u.use.dbl?' × 2':''} نقطة</span><button class="link" id="b-pause" type="button">وقف الوقت</button><span class="big" id="sec"></span></div>
   <div class="card q"><div>${esc(q.q)}</div>${u.use.opt?`<div class="opt">${q.o.map(o=>`<span><bdi>${esc(o)}</bdi></span>`).join('')}</div>`:''}${u.show?`<div class="ans"><bdi>${esc(q.a)}</bdi></div>`:''}</div>
   <p class="msg" id="msg"></p>
-  ${u.show?`<div class="row"><button class="btn a" data-w="0" type="button">${esc(T.t[0].n)}</button><button class="btn b" data-w="1" type="button">${esc(T.t[1].n)}</button><button class="btn" data-w="x" type="button">ولا أحد</button></div>`
-  :`<div class="row">${Object.keys(HELP).map(h=>`<button class="btn" data-h="${h}" type="button" aria-pressed="${!!u.use[h]}" ${me.h[h]&&!u.ph||u.use[h]?'':'disabled'}>${HELP[h]}</button>`).join('')}</div><button class="btn sun" id="b-show" type="button">أظهر الجواب</button>`}</div>`;
-  const msg=()=>$('msg').textContent=u.show?'مين جاوب صح؟':u.ph===0?`الدور على ${me.n}`:u.ph===1?`الفرصة الحين لـ ${ot.n}`:'خلص الوقت! أظهروا الجواب.',sec=()=>{$('sec').textContent=u.show||u.ph>1?'':u.left};msg();sec();
+  ${u.show?`<div class="row"><button class="btn a" data-w="0" type="button">${esc(T.t[0].n)}</button><button class="btn b" data-w="1" type="button">${esc(T.t[1].n)}</button><button class="btn" data-w="x" type="button">ولا أحد</button><button class="btn" id="b-swap" type="button">سؤال ثاني</button></div>`
+  :`<div class="row">${Object.keys(HELP).map(h=>`<button class="btn" data-h="${h}" type="button" aria-pressed="${!!u.use[h]}" ${me.h[h]&&!u.ph||u.use[h]?'':'disabled'}>${HELP[h]}</button>`).join('')}</div><div class="row"><button class="btn sun" id="b-show" type="button" style="flex-grow:3">أظهر الجواب</button><button class="btn" id="b-swap" type="button">سؤال ثاني</button></div>`}</div>`;
+  const msg=()=>$('msg').textContent=u.show?'مين جاوب صح؟':u.ph===0?`الدور على ${me.n}${u.old?'. خلصت الأسئلة الجديدة هنا، هذا سؤال طلع قبل.':''}`:u.ph===1?`الفرصة الحين لـ ${ot.n}`:'خلص الوقت! أظهروا الجواب.',sec=()=>{$('sec').textContent=u.show||u.ph>1?'':u.left};msg();sec();
   let pause=false,at=Date.now()+u.left*1000;
   $('b-pause').hidden=u.show||u.ph>1;$('b-pause').onclick=()=>{pause=!pause;at=Date.now()+u.left*1000;$('b-pause').textContent=pause?'كمّل الوقت':'وقف الوقت'};
   if(!u.show&&u.ph<2)tick=setInterval(()=>{if(pause)return;const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u.left)return;u.left=l;sec();if(l<=3&&l>0)beep([880,0,.05]);
     if(!l){BAD();u.ph++;u.left=u.ph===1?15:0;at=Date.now()+u.left*1000;if(u.ph>1)$('b-pause').hidden=true;st.querySelectorAll('[data-h]').forEach(b=>b.disabled=b.getAttribute('aria-pressed')!=='true');msg();sec();save();if(u.ph>1)stop()}},200);
   st.onclick=e=>{const h=e.target.closest('[data-h]'),w=e.target.closest('[data-w]');
     if(h&&!u.use[h.dataset.h]&&me.h[h.dataset.h]){u.use[h.dataset.h]=1;me.h[h.dataset.h]=0;beep([600,0],[800,.08]);ask()}
+    else if(e.target.id==='b-swap')another();
     else if(e.target.id==='b-show'){u.show=1;beep([700,0]);ask()}
     else if(w){const k=w.dataset.w;push();q.done=1;q.by=k;if(k!=='x'){const i=+k,mine=i===T.turn;T.t[i].s+=q.v*(mine&&u.use.dbl?2:1);if(mine&&u.use.cut)T.t[1-i].s-=q.v;GOOD()}else BAD();T.turn=1-T.turn;board()}};
 }
