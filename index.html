@@ -1,42 +1,57 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><title>TOAGH</title><meta name="description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف.">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock"><meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@1000&family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css">
 <script>/* روابط الدعوة القديمة كانت على هذه الصفحة */if(/^#\d{5}$/.test(location.hash))location.replace('jawab.html'+location.hash)</script>
 <style>
-body{background:var(--plum);color:#fff}
-header{padding:clamp(18px,3vw,34px) max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(56px,8vw,88px);line-height:.9;color:var(--sun)}header h1,header .en{text-align:right}header .en{color:var(--sun);font-weight:700}
-header p{font-size:18px;font-weight:600;max-width:36ch;margin-top:8px}
-form{display:flex;gap:10px;align-items:end;flex-wrap:wrap}form label{font-weight:700;display:grid;gap:6px;color:#fff}form .in{width:150px;text-align:center;letter-spacing:3px;color:var(--plum)}form .btn{box-shadow:0 5px 0 #000}
-.games{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.games a{display:flex;flex-direction:column;padding:20px clamp(18px,2.4vw,36px) 30px;color:var(--plum);text-decoration:none;background:var(--c);border:0 solid var(--plum);border-width:5px 0 0 5px;overflow:hidden}
-.games .art{flex:1;display:grid;place-items:center;min-height:210px;padding:8px 0 14px}.games .art svg{width:min(100%,max(310px,21vw));height:auto;overflow:visible;transition:transform .25s}
-.games a:hover .art svg{transform:scale(1.04) rotate(-1.5deg)}.games a:focus-visible{outline-offset:-8px}
-.games h2{font-size:clamp(34px,3.2vw,72px)}.games p{font-size:clamp(16px,1.05vw,24px);font-weight:600;margin:6px 0 4px}.games small{font-size:15px;margin-bottom:16px}.games .btn{align-self:start;margin-top:auto;min-width:130px}
-footer{padding:16px max(4vw,16px);font-size:14px;border-top:5px solid var(--plum);background:#1c0920}
+body{overflow-x:clip}
+.hub{flex:1;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:0 clamp(20px,3vw,56px);min-height:100vh;min-height:100svh;overflow:clip;position:relative;isolation:isolate}
+/* القطع المايل ورا العنوان */
+.hub::before{content:"";position:absolute;z-index:-2;inset:0 -4vw 0 auto;width:62vw;background:var(--coal);clip-path:polygon(34% 0,100% 0,100% 100%,0 100%)}
+.side{display:flex;flex-direction:column;padding:clamp(16px,2.4vw,34px) max(3vw,16px) clamp(18px,2.4vw,34px) 0;position:relative}
+.mast{display:flex;align-items:center;gap:14px}.mast h1{font:400 clamp(44px,4.4vw,72px)/1 var(--disp);letter-spacing:.01em}.mast p{font-size:13px;line-height:1.35;font-weight:600;color:var(--grey);max-width:12ch;text-align:left}
+.shout{margin:auto 0;font:1000 clamp(120px,15.6vw,300px)/.98 var(--disp);font-synthesis:none;transform:rotate(-7deg);transform-origin:100% 60%;padding:.1em 0 .16em;margin-inline-start:-.05em;white-space:nowrap}
+.shout span{display:table;animation:in-r .4s var(--snap) backwards}.shout span:first-child{position:relative;z-index:1}.shout .slab{animation-delay:.08s;margin-inline-start:.24em;padding:0 .14em .12em .3em;margin-top:.02em}
+.pitch{font-size:clamp(17px,1.3vw,22px);font-weight:600;max-width:30ch;margin-bottom:18px}
+form{display:flex;gap:14px;align-items:end;max-width:460px}form label{font:1000 20px/1.4 var(--disp);font-synthesis:none;display:grid;gap:6px;flex:1}form .in{font:400 28px/1 var(--disp);text-align:center;letter-spacing:4px}
+.games{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,1.6vw,24px);padding:clamp(16px,2.4vw,34px) 0 clamp(20px,2.4vw,34px)}
+.games a{--f:var(--red);--i:#fff;--n:var(--black);position:relative;isolation:isolate;flex:1;max-height:300px;min-height:176px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'n h a' 'n t a';align-content:center;gap:0 clamp(12px,1.6vw,28px);align-items:center;padding:14px clamp(18px,2.2vw,40px) 14px clamp(16px,2vw,36px);color:var(--i);text-decoration:none;transition:translate .16s var(--snap),scale .16s var(--snap);animation:in-l .4s var(--snap) backwards;animation-delay:calc(var(--k)*.07s + .06s)}
+.games a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--f);clip-path:polygon(3% 0,100% 7%,98% 100%,0 94%)}
+.games a:nth-child(3n+2){--f:var(--white);--i:var(--black);--n:var(--red);margin-inline:-3.4vw 3.4vw}.games a:nth-child(3n+2)::before{clip-path:polygon(0 8%,99% 0,100% 93%,2.500% 100%)}
+.games a:nth-child(3n){--f:#2c2c2c;--i:var(--white);--n:var(--red);margin-inline:1.6vw 0}.games a:nth-child(3n)::before{clip-path:polygon(2% 0,100% 4%,97% 95%,0 100%)}
+.games h2{grid-area:h}.tx{grid-area:t}.num{grid-area:n;font:400 clamp(64px,7vw,132px)/1 var(--disp);color:var(--n)}
+.games h2{font-size:clamp(40px,4.3vw,84px);line-height:1.5;margin-top:-.16em;white-space:nowrap}.games p{font-size:clamp(16px,1.15vw,21px);font-weight:700;line-height:1.5}.games small{display:block;font-size:14px;font-weight:600;margin-top:4px}
+.art{grid-area:a;width:clamp(96px,9.6vw,176px);align-self:center}.art svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .18s var(--slam)}
+@media(hover:hover){.games a:hover{--f:var(--white);--i:var(--black);--n:var(--red);translate:-20px 0;scale:1.035;z-index:2}.games a:nth-child(3n+2):hover{--f:var(--red);--i:#fff;--n:var(--black)}.games a:hover .art svg{transform:rotate(-12deg) scale(1.16)}}
+.games a:focus-visible{outline-offset:-6px;translate:-20px 0}.games a:active{scale:.97}
+@media(max-width:860px){.hub{display:flex;flex-direction:column;min-height:0}.hub::before{width:130vw;inset:0 -10vw auto auto;height:480px;clip-path:polygon(0 0,100% 0,100% 74%,0 100%)}
+.side{display:contents}.mast{padding:16px 16px 0;justify-content:space-between}.mast h1{font-size:52px}.shout{font-size:min(35vw,250px);margin:18px 14px 10px 0}
+.games{order:3;padding:14px 0 26px 14px;gap:14px}.games a{min-height:158px;gap:0 14px;padding:14px 20px 18px 16px;flex:none;grid-template-areas:'n h h' 'n t a'}.games a:nth-child(3n+2){margin-inline:-12px 12px}.games a:nth-child(3n){margin-inline:8px -8px}.num{font-size:60px;align-self:start}.games h2{font-size:clamp(34px,11vw,64px)}.art{width:84px}
+.pitch{order:4;margin:0 16px 16px}form{order:5;margin:0 16px 34px}}
 </style></head><body>
-<header><div><h1 dir="ltr">TOAGH</h1><p class="en" dir="ltr">The One Arabic Games Hub</p><p>ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش.</p></div>
-<form id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form></header>
-<main class="games" id="games"></main>
-<footer>TOAGH، ألعاب سهرة للأصحاب.</footer>
-<script src="common.js"></script>
+<main class="hub"><div class="side">
+<div class="mast"><h1 dir="ltr">TOAGH</h1><p dir="ltr">The One Arabic Games Hub</p></div>
+<p class="shout"><span>يلا</span><span class="slab">نلعب</span></p>
+<p class="pitch">ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش. المكان لكم.</p>
+<form id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form>
+</div><nav class="games" id="games" aria-label="الألعاب"></nav></main>
+<script src="common.js"></script><script src="poster.js"></script>
 <script>
 {
-/* لإضافة لعبة جديدة: سوّ صفحتها، وأضف لها سطر هنا */
-const hex=(x,y,l,f)=>`<path fill="${f}" d="M${x} ${y-40}l35 20v40l-35 20-35-20v-40z"/><text x="${x}" y="${y+14}" text-anchor="middle" font-size="42" fill="#2a0f2e" stroke="none">${l}</text>`;
-const tile=(x,y,t,f)=>`<rect x="${x}" y="${y}" width="78" height="52" rx="12" fill="${f}"/><text x="${x+39}" y="${y+38}" text-anchor="middle" font-size="32" fill="#2a0f2e" stroke="none">${t}</text>`;
-const art=s=>`<svg viewBox="0 0 300 220" aria-hidden="true"><g stroke="#2a0f2e" stroke-width="6" stroke-linejoin="round" font-family="Lalezar,Tahoma">${s}</g></svg>`;
+/* لإضافة لعبة جديدة: سوّ صفحتها، وأضف لها سطر هنا. currentColor في الرسمة يتبع لون الكلام */
+const art=s=>`<svg viewBox="0 0 200 200" aria-hidden="true" font-family="Anton,Cairo,Tahoma" font-weight="1000" text-anchor="middle">${s}</svg>`;
+const hex=(x,y,l,f,c)=>`<path fill="${f}" d="M${x} ${y-42}l36 21v42l-36 21-36-21v-42z"/><text x="${x}" y="${y+14}" font-size="40" fill="${c}">${l}</text>`;
+const tile=(x,y,t,f,c)=>`<path fill="${f}" d="M${x+6} ${y}h84l-6 54h-84z"/><text x="${x+45}" y="${y+40}" font-size="34" fill="${c}">${t}</text>`;
 const GAMES=[
-{u:'jawab.html',c:'#ff5a36',n:'جيب الجواب',p:'الكل ضد الكل، والأسرع ياخذ النقاط.',i:'1 إلى 16 لاعب، كل واحد من جواله',
- a:art(`<path fill="#5a2a61" d="M52 150c0-26 196-26 196 0v24c0 32-196 32-196 0z"/><ellipse cx="150" cy="149" rx="95" ry="21" fill="#7a4482"/><path fill="#ffd93b" d="M78 146c0-54 28-82 72-82s72 28 72 82c0 17-144 17-144 0z"/><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" d="M184 84c13 9 20 21 23 36"/><text x="150" y="130" text-anchor="middle" font-size="58" fill="#2a0f2e" stroke="none">؟</text><g stroke="none"><use href="#m-game" x="2" y="6" width="98" height="98"/><use href="#m-anime" x="200" y="0" width="100" height="100"/><use href="#m-movie" x="212" y="126" width="88" height="88"/><use href="#m-tv" x="0" y="124" width="90" height="90"/></g>`)},
-{u:'lawha.html',c:'#25c7b0',n:'لوحة التحدي',p:'فريقين، ست فئات، و36 سؤال كل ما زادت نقاطه صعب.',i:'فريقين، على شاشة وحدة',
- a:art(tile(22,14,200,'#fff')+tile(111,14,200,'#ff8fb1')+tile(200,14,200,'#fff')+tile(22,78,400,'#7cc8ff')+tile(111,78,400,'#fff')+tile(200,78,400,'#ff8fb1')+tile(22,142,600,'#fff')+tile(111,142,600,'#7cc8ff')+tile(200,142,600,'#ffd93b')+'<g stroke="none"><use href="#m-hist" x="-34" y="158" width="76" height="76"/><use href="#m-gen" x="254" y="-34" width="76" height="76"/></g>')},
-{u:'huroof.html',c:'#ffd93b',n:'وصّل الحروف',p:'اللي يضغط الزر أول يجاوب، والفريق اللي يوصّل ضلعيه يفوز.',i:'فريقين، شاشة وحدة وجوالاتكم أزرار',
- a:art(hex(80,50,'م','#fff')+hex(150,50,'ل','#ff7a5c')+hex(220,50,'ق','#fff')+hex(115,110,'ع','#ff7a5c')+hex(185,110,'ن','#7cc8ff')+hex(45,110,'س','#7cc8ff')+hex(255,110,'ب','#fff')+hex(80,170,'ح','#ff7a5c')+hex(150,170,'د','#fff')+hex(220,170,'ر','#7cc8ff'))}
+{u:'jawab.html',n:'جيب الجواب',p:'الكل ضد الكل، والأسرع ياخذ النقاط.',i:'1 إلى 16 لاعب، كل واحد من جواله',
+ a:art(`<path fill="#111" d="M100 0l18 34 34-18-2 39 39-2-20 33 31 22-35 17 17 35-39-3 2 39-33-20-22 24-18-35-34 18 2-39-39 3 19-34L-12 92l35-18L6 39l39 3-2-39 33 20z"/><text x="94" y="156" font-size="150" fill="#f4f1eb" transform="rotate(-10 100 100)">؟</text>`)},
+{u:'lawha.html',n:'لوحة التحدي',p:'فريقين، ست فئات، و36 سؤال كل ما زادت نقاطه صعب.',i:'فريقين، على شاشة وحدة',
+ a:art(`<g transform="rotate(-6 100 100)">${tile(4,10,200,'#111','#f4f1eb')+tile(102,10,200,'#111','#f4f1eb')+tile(-2,72,400,'#111','#f4f1eb')+tile(96,72,400,'#e52b35','#fff')+tile(-8,134,600,'#f5c842','#111')+tile(90,134,600,'#111','#f4f1eb')}</g>`)},
+{u:'huroof.html',n:'وصّل الحروف',p:'اللي يضغط الزر أول يجاوب، والفريق اللي يوصّل ضلعيه يفوز.',i:'فريقين، شاشة وحدة وجوالاتكم أزرار',
+ a:art(hex(62,34,'م','#f4f1eb','#111')+hex(138,34,'ل','#e52b35','#fff')+hex(24,100,'س','#f5c842','#111')+hex(100,100,'ع','#e52b35','#fff')+hex(176,100,'ن','#f4f1eb','#111')+hex(62,166,'ح','#e52b35','#fff')+hex(138,166,'د','#f5c842','#111'))}
 ];
-$('games').innerHTML=GAMES.map(g=>`<a href="${g.u}" style="--c:${g.c}"><span class="art">${g.a}</span><h2>${g.n}</h2><p>${g.p}</p><small>${g.i}</small><span class="btn">العب</span></a>`).join('');
-$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5||c.length===4)location.href=(c.length===4?'huroof':'jawab')+'.html#'+c;else $('i-code').focus()};
+$('games').innerHTML=GAMES.map((g,k)=>`<a href="${g.u}" data-cut="${g.n}" style="--k:${k}"><span class="num" aria-hidden="true">${String(k+1).padStart(2,0)}</span><h2>${g.n}</h2><span class="tx"><p>${g.p}</p><small>${g.i}</small></span><span class="art">${g.a}</span></a>`).join('');
+$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5||c.length===4)Poster.go((c.length===4?'huroof':'jawab')+'.html#'+c,'ادخل!');else $('i-code').focus()};
 }
 </script></body></html>
