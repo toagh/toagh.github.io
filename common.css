@@ -62,8 +62,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;backgroun
 /* الواجهة الكبيرة: .hub فيها .side للعنوان و .menu للخيارات */
 .hub{flex:1;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:0 clamp(20px,3vw,56px);min-height:100vh;min-height:100svh;overflow:clip;position:relative;isolation:isolate}
 .side-h{display:flex;flex-direction:column;padding:clamp(14px,2.2vw,32px) max(3vw,16px) clamp(18px,2.4vw,34px) 0}
-.mast{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.mast h1{font:400 clamp(44px,4.4vw,72px)/1 var(--num);font-weight:var(--fwn,400)}.mast p{font-size:13px;line-height:1.35;font-weight:600;color:var(--dim);max-width:12ch;text-align:left}.mast .theme-b{margin-inline-start:auto}
-.shout{margin:auto 0;font:var(--fw,1000) clamp(110px,15vw,290px)/1.06 var(--disp);font-synthesis:none;padding:.08em 0 .14em;white-space:nowrap}.shout span{display:table;position:relative}
+.mast{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;position:relative;z-index:5}.mast h1{font:400 clamp(44px,4.4vw,72px)/1 var(--num);font-weight:var(--fwn,400)}.mast p{font-size:13px;line-height:1.35;font-weight:600;color:var(--dim);max-width:12ch;text-align:left}.mast .theme-b{margin-inline-start:auto}
+.shout{margin:auto 0;font:var(--fw,1000) clamp(110px,15vw,290px)/1.06 var(--disp);font-synthesis:none;padding:.08em 0 .14em;white-space:nowrap;pointer-events:none}.shout span{display:table;position:relative}
 .pitch{font-size:clamp(17px,1.3vw,22px);font-weight:600;max-width:32ch;margin-bottom:18px}
 .codef{display:flex;gap:14px;align-items:end;max-width:460px;width:100%}.codef label{font:var(--fw,1000) 20px/1.4 var(--ui);font-synthesis:none;display:grid;gap:6px;flex:1}.codef .in{font:400 28px/1 var(--num);font-weight:var(--fwn,400);text-align:center;letter-spacing:4px}
 .menu{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,1.6vw,24px);padding:clamp(16px,2.4vw,34px) 0}
