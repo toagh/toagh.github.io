@@ -8,15 +8,16 @@
 <script>/* روابط الدعوة القديمة كانت على هذه الصفحة */if(/^#\d{5}$/.test(location.hash))location.replace('jawab.html'+location.hash)</script>
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-:is(.nav,.hero,.foot,.w){width:100%;max-width:1360px;margin-inline:auto;padding-inline:max(4vw,18px)}
+:root{--page:max(1360px,56vw);--side:clamp(18px,4vw,60px)}
+:is(.nav,.hero,.foot,.w){width:100%;max-width:var(--page);margin-inline:auto;padding-inline:var(--side)}
 .nav{display:flex;align-items:center;gap:4px 10px;padding-block:14px;position:relative;z-index:3}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:400 38px/1 var(--num);font-weight:var(--fwn,400);margin-left:auto}.brand svg{width:40px;height:40px;display:block}
 .nav .link:not(.theme-b){text-decoration-color:transparent}.nav .btn{min-height:46px;font-size:18px;padding:4px 22px;margin-inline-start:8px}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px clamp(24px,4vw,72px);align-items:center;min-height:min(820px,calc(100svh - 78px));padding-block:14px 60px}
-.hero h1{font-size:clamp(40px,3.95vw,68px);line-height:1.3;font-weight:var(--fw,1000)}
+.hero>div:first-child{container-type:inline-size}.hero h1{font-size:9.8cqw;line-height:1.3;font-weight:var(--fw,1000)}
 :root{--wr:2.36}[data-theme=blue]{--wr:3.42}[data-theme=sun]{--wr:3.22}[data-theme=jade]{--wr:3.36}[data-theme=pulse]{--wr:4.12}[data-theme=mono]{--wr:3.72}/* عرض كلمة TOAGH بخط كل ثيم */
-.word{display:block;font:400 calc(min(38vw,560px)/var(--wr))/1.02 var(--num);font-weight:var(--fwn,400);direction:ltr;width:max-content;letter-spacing:-.005em}
+.word{display:block;font:400 calc(97cqw/var(--wr))/1.02 var(--num);font-weight:var(--fwn,400);direction:ltr;width:max-content;letter-spacing:-.005em}
 .hero .slab{margin-top:.06em;white-space:nowrap}
 .word,.hero .slab{animation:var(--ent) var(--tt) var(--e) backwards}.hero .slab{animation-delay:calc(var(--st)*2)}.hero p,.go,.hero small,.pile>*{animation:var(--en) var(--ti-) var(--e) calc(var(--st)*4) backwards}.pile>:nth-child(2){animation-delay:calc(var(--st)*6)}.pile>:nth-child(3){animation-delay:calc(var(--st)*8)}
 .hero p{font-size:clamp(17px,1.35vw,21px);font-weight:600;max-width:36ch;margin:22px 0 24px}
@@ -47,7 +48,7 @@ section{position:relative}.band{padding-block:clamp(56px,7vw,110px)}.band h2{fon
 .how{background:var(--sheet);color:var(--ink);clip-path:var(--chow,none);padding-top:clamp(80px,10vw,150px)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:26px;counter-reset:s}.steps div{counter-increment:s}.steps div::before{content:counter(s);display:block;font:400 96px/1.1 var(--num);font-weight:var(--fwn,400);color:var(--stepn,var(--acc))}.steps h3{font-family:var(--ui);font-size:28px;line-height:1.4}.steps p{font-weight:600}
 
-.cast{overflow:clip;padding-top:clamp(56px,7vw,110px)}.crew{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;max-width:1360px;margin:34px auto 0;padding-inline:max(4vw,18px)}.crew svg{width:100%;aspect-ratio:1;overflow:visible;transition:transform .36s var(--e)}@media(hover:hover){.crew svg:hover{transform:translateY(-10px) rotate(-6deg)}}
+.cast{overflow:clip;padding-top:clamp(56px,7vw,110px)}.crew{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;max-width:var(--page);margin:34px auto 0;padding-inline:var(--side)}.crew svg{width:100%;aspect-ratio:1;overflow:visible;transition:transform .36s var(--e)}@media(hover:hover){.crew svg:hover{transform:translateY(-10px) rotate(-6deg)}}
 .last{text-align:center;display:grid;justify-items:center;gap:clamp(44px,6vw,92px)}.yalla{margin:0;font:var(--fw,1000) clamp(60px,10.5vw,180px)/1.3 var(--disp);font-synthesis:none;display:flex;gap:.18em;transform:rotate(-4deg)}[data-theme=pulse]{:is(.yalla,.game h3){font-weight:800}.game h3{font-size:clamp(50px,5.6vw,92px);line-height:1.2}}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-block:22px 30px;border-top:3px solid var(--line2)}.foot p{margin-inline-end:auto;font-weight:600;font-size:15px}
 
