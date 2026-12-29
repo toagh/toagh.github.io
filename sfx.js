@@ -9,7 +9,7 @@
 window.Sfx=(()=>{
   /* الاسم: [الأهمية 0 إلى 3, القوة, القناة]. كل قناة فيها صوت واحد، والجديد يقفل اللي قبله بنعومة */
   const V={
-    hover:[0,.053,'hover'],tap:[1,.185,'ui'],click:[1,.170,'ui'],confirm:[1,.226,'ui'],nav:[1,.230,'ui'],open:[1,.157,'ui'],close:[1,.151,'ui'],
+    hover:[0,.135,'hover'],tap:[1,.185,'ui'],click:[1,.170,'ui'],confirm:[1,.226,'ui'],nav:[1,.230,'ui'],open:[1,.157,'ui'],close:[1,.151,'ui'],
     back:[1,.211,'ui'],pick:[1,.219,'ui'],unpick:[1,.171,'ui'],shuffle:[1,.289,'ui'],face:[1,.156,'ui'],theme:[1,.202,'ui'],slide:[1,.097,'ui'],
     deny:[1,.225,'ui'],del:[1,.188,'ui'],logo:[3,.416,'main'],start:[3,.445,'main'],round:[2,.300,'main'],go:[2,.248,'main'],card:[2,.310,'main'],
     reveal:[2,.275,'main'],tick:[1,.135,'clock'],c5:[2,.194,'clock'],c4:[2,.195,'clock'],c3:[2,.260,'clock'],c2:[2,.308,'clock'],c1:[2,.421,'clock'],
@@ -55,7 +55,8 @@ window.Sfx=(()=>{
     if(set.mute||!set.all||!set.fx||D.hidden)return;
     if(!ctx||ctx.state!=='running'&&t-tapAt>700)return;
     live=live.filter(v=>!v.dead);
-    if(!lv&&(t-uiAt<140||live.some(v=>v.lv>1)))return;
+    /* المرور بالماوس يسكت أول اللحظة الكبيرة بس، ثم يرجع هادي */
+    if(!lv&&(t-uiAt<140||live.some(v=>v.lv>1&&t<v.at+Math.min(900,v.ms*.5))))return;
     if(live.some(v=>v.id===id&&t-v.at<(lv?55:35)))return;
     const b=bufOf(id);if(!b){want(id);if(lv)wait={id,o,at:t,max:[0,160,400,900][lv]};return}
     if(lv)uiAt=t;const c=ctx.currentTime,at=c+(o.delay||0);
@@ -84,8 +85,10 @@ window.Sfx=(()=>{
     if(said||!el)return;const k=kind(el);if(k!=='none')play(k)});
   /* المرور بالماوس فقط. لما الشاشة تتغير تحت المؤشر وهو واقف، ما ينحسب مرور */
   let over=null,lx=-1,ly=-1;
-  addEventListener('pointermove',e=>{lx=e.clientX;ly=e.clientY},{passive:true});
-  addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest?.(HIT),same=e.clientX===lx&&e.clientY===ly;if(el===over)return;over=el;if(el&&!same&&!el.disabled&&!e.buttons&&!el.closest('[data-sfx=none]'))play('hover',{rate:el.matches('.mi')?.84:el.matches('.btn')?.94:1+Math.random()*.06})},{passive:true});
+  const enter=(e,still)=>{if(e.pointerType!=='mouse')return;const el=e.target.closest?.(HIT);if(el===over)return;over=el;
+    if(el&&!still&&!el.disabled&&!e.buttons&&!el.closest('[data-sfx=none]'))play('hover',el.matches('.mi')?{rate:.8,vol:1.4}:{rate:el.matches('.btn')?.92:1+Math.random()*.06})};
+  addEventListener('pointermove',e=>{const first=lx<0;lx=e.clientX;ly=e.clientY;if(first)enter(e)},{passive:true});
+  addEventListener('pointerover',e=>{if(lx>=0)enter(e,e.clientX===lx&&e.clientY===ly)},{passive:true});
   /* الصفحة المخفية ساكتة، وترجع لما ترجعون */
   D.addEventListener('visibilitychange',()=>{if(!ctx)return;if(D.hidden){hush();ctx.suspend?.().catch(()=>{})}else if(!set.mute)ctx.resume().catch(()=>{})});
   addEventListener('pagehide',()=>{if(ctx)hush()});
@@ -110,7 +113,7 @@ window.Sfx=(()=>{
 
   const api={play,good,bad,clock,hush,note,open,mute,calm(){run={who:null,n:0}},phone(on){phone=!!on},bus(n){start();return out?.[n]}};
   load();
-  /* جايين من صفحة ثانية في TOAGH بعد لمسة: المتصفح اللي يسمح يطلع التوقيع مع فتح اللعبة، والباقي ينتظر أول لمسة */
-  if(logo&&get(sessionStorage,'toagh.tap')&&!set.mute){start();ctx?.resume().catch(()=>{});const t=now(),go=()=>{if(!logo)return;if(ctx?.state==='running'&&!D.hidden)play('logo');else if(now()-t<1200)setTimeout(go,60)};addEventListener('DOMContentLoaded',()=>setTimeout(go,120))}
+  /* جايين من صفحة ثانية في TOAGH بعد لمسة: المتصفح اللي يسمح يفتح الصوت على طول، فيشتغل المرور بالماوس قبل أي ضغطة، ويطلع التوقيع أول مرة. والباقي ينتظر أول لمسة */
+  if(get(sessionStorage,'toagh.tap')&&!set.mute){start();ctx?.resume().catch(()=>{});if(logo){const t=now(),go=()=>{if(!logo)return;if(ctx?.state==='running'&&!D.hidden)play('logo');else if(now()-t<1200)setTimeout(go,60)};addEventListener('DOMContentLoaded',()=>setTimeout(go,120))}}
   return api;
 })();

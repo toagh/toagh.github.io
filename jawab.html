@@ -11,7 +11,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="جيب الجواب | TOAGH"><meta property="og:description" content="لعبة أسئلة جماعية: واحد يفتح الغرفة، والباقي يدخلون من جوالاتهم، والأسرع ياخذ النقاط."><meta property="og:url" content="https://toagh.github.io/jawab.html"><meta property="og:image" content="https://toagh.github.io/shots/jawab.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="common.css?2"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?2"></script>
+<link rel="stylesheet" href="common.css?3"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?3"></script>
 </head>
 <body>
 
@@ -74,7 +74,7 @@ textarea.in{min-height:130px;resize:vertical}
 <div class="stage" id="stage" aria-live="polite"></div>
 </main>
 
-<script src="art.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script>
+<script src="art.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="best.js"></script>
 <script>
 {
 /* ===== أدوات ===== */
@@ -175,9 +175,9 @@ function setup(solo){
   <div class="card"><span class="lab">عدد الأسئلة</span>${seg('n',[[10,'10'],[20,'20'],[30,'30']])}
   <span class="lab" style="margin-top:14px">وقت كل سؤال</span>${seg('dur',[[10,'10 ث'],[15,'15 ث'],[20,'20 ث'],[30,'30 ث']])}
   <span class="lab" style="margin-top:14px">الصعوبة</span>${seg('diff',[[0,'منوعة'],[1,'سهلة'],[2,'أصعب']])}
-  ${solo?'':`<span class="lab" style="margin-top:14px">هذا الجهاز</span>${seg('play',[[1,'ألعب منه'],[0,'شاشة عرض فقط']])}`}<div id="left"></div></div>
+  ${solo?'':`<span class="lab" style="margin-top:14px">هذا الجهاز</span>${seg('play',[[1,'ألعب منه'],[0,'شاشة عرض فقط']])}`}<div id="left"></div><div id="bst"></div></div>
   ${solo?'':whoHtml()}</div></div>`);
-  const left=Seen.bar($('left'),()=>allCats().filter(c=>S.cats.includes(c.id)).flatMap(c=>level(c,S.diff).map(text)));
+  const seen=Seen.bar($('left'),()=>allCats().filter(c=>S.cats.includes(c.id)).flatMap(c=>level(c,S.diff).map(text))),bst=Best.bar($('bst'),'jj',()=>S.n),left=()=>{seen();bst()};
   Cats.pick($('cats'),{all:allCats(),sel:S.cats,sub:c=>Cats.qs(c.qs.length),on:s=>{S.cats=s;keep('set',S);left()}});
   stage.querySelectorAll('[data-seg]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.seg]=+b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));keep('set',S);left()});
   $('b-make').onclick=async()=>{
@@ -263,7 +263,7 @@ let timer=0;
 /* أصوات الغرفة: كل جهاز يسمع حسب دوره. was = آخر شي انعرض على هذا الجهاز */
 let was={};
 const ALLHEAR={shared:1};
-function cue(mp){
+function cue(mp,rec){
   const ph=V.ph,on=V.pl.length,solo=G?.solo,rk=ranked(),pos=rk.findIndex(p=>p.i===(mp?myId:rk[0]?.i)),o={ph,i:V.i,on,me:!!mp,pos:was.pos,top:was.top};
   if(ph==='lobby'){if(was.ph!=='lobby')Sfx.play(was.ph==='end'?'round':'joined');else if(on!==was.on&&o.me===was.me)Sfx.play(on>was.on?'join':'leave')}
   else if(ph==='ready'){const from=was.ph;if(from==='q'&&V.i===was.i)Sfx.play('shuffle',ALLHEAR);else if(V.i===0&&from!=='rev'){Sfx.calm();o.pos=o.top=null;Sfx.play('start',ALLHEAR)}else Sfx.play('round',ALLHEAR)}
@@ -275,7 +275,7 @@ function cue(mp){
     else{const hit=V.pl.filter(p=>p.g).sort((x,y)=>x.ms-y.ms);Sfx.good('me',{bonus:hit.length>1&&hit[0].i===myId})}
     /* تغير الترتيب: مركز اللاعب، وعلى شاشة العرض المتصدر */
     if(!solo&&on>1){o.pos=pos;o.top=rk[0].i;if(was.top!=null){if(!mp?o.top!==was.top:pos<was.pos)Sfx.play('rankup',{delay:.95});else if(mp&&pos>was.pos)Sfx.play('rankdown',{delay:.95})}}}
-  else if(ph==='end'){const all=mp&&+mp.ok===+V.n;const top=!mp||mp.s>0&&mp.s===rk[0].s;Sfx.play(all?'record':(solo?mp.ok*2>=V.n:top)?'win':'lose',top?{}:ALLHEAR)}
+  else if(ph==='end'){const all=mp&&+mp.ok===+V.n;const top=!mp||mp.s>0&&mp.s===rk[0].s;Sfx.play(all||rec?.up?'record':(solo?mp.ok*2>=V.n:top)?'win':'lose',top||rec?.up?{}:ALLHEAR)}
   was=o}
 function draw(){
   if(!V)return;const host=role==='host',solo=G?.solo,mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+'.'+V.i,fresh=key!==lastKey;
@@ -311,10 +311,10 @@ function draw(){
     screen(`${mp?`<div class="verdict"><p class="big">${a==null?'خلص الوقت':ok?`صح! <bdi dir="ltr">+${+mp.g}</bdi>`:'غلط'}</p></div>`:''}<div class="card q" dir="rtl" style="font-size:18px;padding:14px">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>{const c=V.pl.filter(p=>p.k===k).length;return`<button type="button" disabled class="${k===V.c?'yes':k===a?'me no':'no'}"><i>${LET[k]}</i><span>${bdi(o)}</span>${solo||!c?'':`<em aria-label="${c} اختاروه">${c}</em>`}</button>`}).join('')}</div>${solo?`<p class="note">مجموعك ${+mp.s}</p>`:`${fast?`<p class="note">الأسرع: ${bdi(fast.n)} في ${(fast.ms/1000).toFixed(1)} ث</p>`:'<p class="note">ما أحد جابها!</p>'}<ol class="rank">${list}</ol>`}${host?`<button class="btn sun" id="b-next" type="button">${V.i+1<V.n?'السؤال التالي':'النتيجة النهائية'}</button>`:''}`,key);
     cue(mp);if(mp)Poster.hit(ok);
     if(host)$('b-next').onclick=next}
-  else if(V.ph==='end'){if(!fresh)return;clearInterval(timer);const rk=ranked(),pd=(p,c,t)=>p?`<div class="${c}">${face(p.a)}${bdi(p.n)}<div class="blk"><div class="big">${t}</div>${+p.s}</div></div>`:'<div></div>';
-    screen(solo?`<div class="ready">${face(me.a).replace('class="face"','style="width:170px;height:170px"')}<h2 style="font-size:60px">${+rk[0].s} نقطة</h2><p style="font-weight:700">جبت ${+rk[0].ok} صح من ${+V.n}</p></div><div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-home" type="button" data-sfx="back">الرئيسية</button></div>`
-      :`<h2 style="text-align:center">${rk[1]&&rk[0].s===rk[1].s?'تعادل في الصدارة!':`الفايز ${bdi(rk[0]?.n)}!`}</h2><div class="pod">${pd(rk[1],'s',2)}${pd(rk[0],'g',1)}${pd(rk[2],'b',3)}</div><ol class="rank">${rk.slice(3).map((p,x)=>row(p,x+3)).join('')}</ol>${mp?`<p class="note">جبت ${+mp.ok} صح من ${+V.n}</p>`:''}${host?'<div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-lob" type="button">رجوع لغرفة الانتظار</button></div>':'<p class="note">ننتظر صاحب الغرفة يبدأ جولة ثانية.</p>'}`,key);
-    cue(mp);Poster.hit(true,'خلصنا!');
+  else if(V.ph==='end'){if(!fresh)return;clearInterval(timer);const rk=ranked(),own=mp||rk[0],rec=own&&Best.put('jj',+V.n,+own.s,String(own.n)),pd=(p,c,t)=>p?`<div class="${c}">${face(p.a)}${bdi(p.n)}<div class="blk"><div class="big">${t}</div>${+p.s}</div></div>`:'<div></div>';
+    screen(solo?`<div class="ready">${face(me.a).replace('class="face"','style="width:170px;height:170px"')}<h2 style="font-size:60px">${+rk[0].s} نقطة</h2><p style="font-weight:700">جبت ${+rk[0].ok} صح من ${+V.n}</p>${Best.line(rec)}</div><div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-home" type="button" data-sfx="back">الرئيسية</button></div>`
+      :`<h2 style="text-align:center">${rk[1]&&rk[0].s===rk[1].s?'تعادل في الصدارة!':`الفايز ${bdi(rk[0]?.n)}!`}</h2><div class="pod">${pd(rk[1],'s',2)}${pd(rk[0],'g',1)}${pd(rk[2],'b',3)}</div><ol class="rank">${rk.slice(3).map((p,x)=>row(p,x+3)).join('')}</ol>${mp?`<p class="note">جبت ${+mp.ok} صح من ${+V.n}</p>`:''}${Best.line(rec)}${host?'<div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-lob" type="button">رجوع لغرفة الانتظار</button></div>':'<p class="note">ننتظر صاحب الغرفة يبدأ جولة ثانية.</p>'}`,key);
+    cue(mp,rec);Poster.hit(true,rec?.up?'رهيب!':'خلصنا!');
     if($('b-again'))$('b-again').onclick=()=>start();if($('b-home'))$('b-home').onclick=quit;if($('b-lob'))$('b-lob').onclick=()=>{G.r++;phase('lobby')}}
   if($('lost'))$('lost').hidden=!lost;
 }

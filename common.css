@@ -109,3 +109,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;backgroun
 .tile[aria-pressed=true] .pv{outline-color:var(--ring)}.tile[aria-pressed=true] strong::after{content:" ✓"}@media(hover:hover){.tile:hover{translate:0 -6px}}
 @media(max-width:560px){.tile{flex-basis:168px}.pv{height:140px}.pv b{font-size:54px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}}
+/* أفضل نتيجة (best.js) */
+.best{font-weight:700;text-align:center;line-height:1.6;font-size:clamp(16px,1.3vw,24px)}.best.up{border:4px double currentColor;padding:8px 18px;border-radius:var(--rf,0)}.best.up b{display:block;font-size:1.4em}
+.best-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:12px}.best-b[hidden]{display:none}

@@ -65,7 +65,7 @@ const count=k=>{const b=mk(.34),n=[81,79,78,75,74][k-1],i=5-k;tek(b,0,.35+i*.05,
   if(i>3){tek(b,.1875,.32,-.4,1.15);tek(b,.22,.3,.4,1.25);air(b,{t:.02,d:.3,f:900,f2:7000,k:.2,up:2.2,v:.3})}return done(b,1.2)};
 const S={
   /* ===== واجهة ===== */
-  hover(){const b=mk(.06);tone(b,{d:.05,f:2350,f2:3100,k:.012,fm:[2,.8,.01],dec:.009,v:.5,a:.003});air(b,{d:.04,f:7500,q:1,dec:.007,v:.25,a:.003});return done(b,.8)},
+  hover(){const b=mk(.11);tone(b,{d:.1,f:1750,f2:2350,k:.014,fm:[2,.9,.014],dec:.018,v:.5,a:.002});tone(b,{d:.08,f:560,f2:300,k:.012,dec:.016,v:.4});air(b,{d:.05,f:6500,q:1,dec:.009,v:.22,a:.002});return done(b,1)},
   tap(){const b=mk(.09);tek(b,0,.45,0,1.25);tone(b,{d:.06,f:700,f2:360,k:.008,dec:.014,v:.5});return done(b,1.2)},
   click(){const b=mk(.15);tone(b,{d:.12,f:560,f2:130,k:.012,dec:.026,v:.9,drive:2});air(b,{d:.05,f:3000,q:1.1,dec:.008,v:.7});tone(b,{t:.018,d:.09,f:1480,w:'sq',dec:.012,v:.13,lp:6000});steel(b,{f:2100,v:.05,dec:.02});return done(b,1.7)},
   confirm(){const b=mk(.34);tone(b,{d:.14,f:480,f2:110,k:.016,dec:.04,v:.9,drive:2});air(b,{d:.05,f:3400,q:1,dec:.009,v:.6});chip(b,[69,74],{t:.012,gap:.055,v:.24,dec:.045});oud(b,{t:.067,n:74,v:.4,d:.25});gtr(b,{t:.067,d:.22,ns:[50,57],v:.4,mute:.05});return done(b,1.6)},

@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://toagh.github.io/lawha.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="لوحة التحدي | TOAGH"><meta property="og:description" content="لعبة أسئلة بين فريقين: اختاروا كم فئة تبون، وكل فئة ستة أسئلة على لوحة وحدة."><meta property="og:url" content="https://toagh.github.io/lawha.html"><meta property="og:image" content="https://toagh.github.io/shots/lawha.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?2"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?2"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?3"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?3"></script>
 <style>.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0 max(2vw,14px) 16px}
 .team{--f:var(--soft);--i:var(--fg);padding:8px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;transition:color .3s}.team::before{outline:3px solid var(--t);outline-offset:-3px}.team.on{--f:var(--t);--i:var(--ti)}
 .team b{font:var(--fw,1000) 22px/1.3 var(--ui);overflow-wrap:anywhere;flex:1 1 100px}.team b small{display:block;font:600 14px/1.4 var(--body)}.team .big{font-family:var(--num);font-weight:var(--fwn,400);font-size:46px;font-variant-numeric:tabular-nums}
@@ -29,7 +29,7 @@
 </style></head><body>
 <header class="top"><b>لوحة التحدي</b><a class="link" href="play.html" data-cut="الألعاب">كل الألعاب</a><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button><button class="link" id="b-undo" type="button" data-sfx="back" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
 <main class="stage" id="stage"></main>
-<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script>
+<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="best.js"></script>
 <script>
 {
 const st=$('stage');Poster.stage(st);const VAL=[200,200,400,400,600,600],HELP={opt:'أربع خيارات',dbl:'دبل',cut:'خصم'};
@@ -43,9 +43,9 @@ function setup(){
   stop();bars(false);const all=cats(),S=keep('lw.set')||{};let sel=(S.sel||[]).filter(i=>all.some(c=>c.id===i)),time=S.time||60;if(!sel.length)sel=shuf(all).slice(0,6).map(c=>c.id);
   st.innerHTML=`<span class="numeral" aria-hidden="true">02</span><div class="wrapx"><div class="lead"><h2><span>لوحة</span><span class="r">التحدي</span></h2><button class="btn sun" id="b-go" type="button">ابدؤوا</button>${T&&!T.over?'<button class="btn" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}</div><div class="opts-x">
   <div class="card"><div class="grid2"><div><label class="lab" for="n0">الفريق الأول</label><input class="in a" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}"></div><div><label class="lab" for="n1">الفريق الثاني</label><input class="in b" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}"></div></div><span class="lab">وقت السؤال</span>${seg('time',time,[[30,'30 ث'],[60,'60 ث'],[90,'90 ث']])}</div>
-  <div class="card"><div id="cats"></div><div id="left"></div></div>
+  <div class="card"><div id="cats"></div><div id="left"></div><div id="bst"></div></div>
   <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا كم فئة تبون، وكل فئة عليها ستة أسئلة. كل فريق يختار سؤال بدوره. إذا ما عرف، تنتقل الفرصة للفريق الثاني 15 ثانية. كل فريق عنده ثلاث مساعدات، وكل وحدة تُستخدم مرة: <b>أربع خيارات</b> تطلع لكم الإجابات، <b>دبل</b> يضاعف نقاط السؤال، و<b>خصم</b> ينقص نقاط السؤال من الفريق الثاني إذا جاوبتوا صح. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div></div>`;
-  const left=Seen.bar($('left'),()=>all.filter(c=>sel.includes(c.id)).flatMap(c=>c.qs.map(q=>q[1])));
+  const seen=Seen.bar($('left'),()=>all.filter(c=>sel.includes(c.id)).flatMap(c=>c.qs.map(q=>q[1]))),bst=Best.bar($('bst'),'lw',()=>sel.length),left=()=>{seen();bst()};
   Cats.pick($('cats'),{all,sel,info:s=>Cats.qs(s.length*6),on:s=>{sel=s;left()}});
   segs(st,(k,v)=>time=v);
   if($('b-res'))$('b-res').onclick=()=>T.cur?ask():board();
@@ -66,7 +66,7 @@ function make(cs,n,time){
 }
 const teams=()=>`<div class="teams">${T.t.map((t,i)=>`<div class="team ${i===T.turn?'on':''}" style="--t:var(--${'ab'[i]});--ti:var(--${'ab'[i]}i)"><b>${esc(t.n)}<small>${i===T.turn?'دوركم':'&nbsp;'}</small></b><span class="big">${t.s}</span><span class="pm"><button type="button" data-pm="${i},100" aria-label="زد 100 لـ ${esc(t.n)}">+</button><button type="button" data-pm="${i},-100" aria-label="نقص 100 من ${esc(t.n)}">−</button></span><span class="hp">${Object.keys(HELP).map(h=>`<i class="${t.h[h]?'':'used'}">${HELP[h]}</i>`).join('')}</span></div>`).join('')}</div>`;
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
-$('b-undo').onclick=()=>{if(!T.hist.length)return;const h=T.hist,x=JSON.parse(h.pop());T={...x,hist:h};Sfx.calm();T.cur?ask():board()};
+$('b-undo').onclick=()=>{if(!T.hist.length)return;Best.back(T.rec);const h=T.hist,x=JSON.parse(h.pop());T={...x,hist:h};Sfx.calm();T.cur?ask():board()};
 function board(){
   stop();T.cur=null;if(T.cats.every(c=>c.q.every(q=>q.done)))return end();save();bars(true);
   const N=T.cats.length,C=N<7?N:N<13?Math.ceil(N/2):6;
@@ -94,8 +94,8 @@ function ask(){
     else if(w){const k=w.dataset.w;push();q.done=1;q.by=k;if(k!=='x'){const i=+k,mine=i===T.turn;T.t[i].s+=q.v*(mine&&u.use.dbl?2:1);if(mine&&u.use.cut)T.t[1-i].s-=q.v;GOOD(i,{bonus:mine&&u.use.dbl})}else BAD();T.turn=1-T.turn;board()}};
 }
 function end(){
-  T.over=1;save();bars(true);const[a,b]=T.t,w=a.s===b.s?null:a.s>b.s?0:1;WIN(w===null?'تعادل!':'فوز!');
-  st.innerHTML=`<div class="wrapx fin"><h2>${w===null?'<span class="slab">تعادل!</span>':'الفايز<br><span class="slab">'+esc(T.t[w].n)+'</span>'}</h2><div class="grid2">${T.t.map((t,i)=>`<div class="card" style="--f:var(--${'ab'[i]});--i:var(--${'ab'[i]}i)"><b>${esc(t.n)}</b><div class="big" style="font-size:56px">${t.s}</div></div>`).join('')}</div><button class="btn sun" id="b-ag" type="button">لعبة جديدة</button></div>`;
+  const[a,b]=T.t,w=a.s===b.s?null:a.s>b.s?0:1;T.over=1;T.rec??=Best.put('lw',T.cats.length,Math.max(a.s,b.s),w===null?a.n+' و'+b.n:T.t[w].n);save();bars(true);WIN(T.rec.up?'رهيب!':w===null?'تعادل!':'فوز!',T.rec.up?'record':'win');
+  st.innerHTML=`<div class="wrapx fin"><h2>${w===null?'<span class="slab">تعادل!</span>':'الفايز<br><span class="slab">'+esc(T.t[w].n)+'</span>'}</h2><div class="grid2">${T.t.map((t,i)=>`<div class="card" style="--f:var(--${'ab'[i]});--i:var(--${'ab'[i]}i)"><b>${esc(t.n)}</b><div class="big" style="font-size:56px">${t.s}</div></div>`).join('')}</div>${Best.line(T.rec)}<button class="btn sun" id="b-ag" type="button">لعبة جديدة</button></div>`;
   $('b-ag').onclick=()=>{Sfx.hush();T=null;keep('lw.game',null);setup()};
 }
 $('b-new').onclick=e=>{const b=e.currentTarget;if(T&&!T.over&&!b.dataset.s){b.dataset.s=1;b.textContent='متأكدين؟';setTimeout(()=>{delete b.dataset.s;b.textContent='لعبة جديدة'},3000);return}delete b.dataset.s;b.textContent='لعبة جديدة';stop();setup()};

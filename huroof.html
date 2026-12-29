@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://toagh.github.io/huroof.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="وصّل الحروف | TOAGH"><meta property="og:description" content="لعبة حروف بين فريقين: افتحوا غرفة، واللي يضغط الزر أول يجاوب، ووصّلوا ضلعيكم."><meta property="og:url" content="https://toagh.github.io/huroof.html"><meta property="og:image" content="https://toagh.github.io/shots/huroof.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?2"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?2"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?3"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?3"></script>
 <style>.play{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:26px;padding:0 max(2vw,14px) 20px;align-items:center;max-width:max(1280px,84vw);width:100%;margin-inline:auto}
 .hx{width:100%;height:auto;max-height:calc(100vh - 90px);display:block;background:var(--a);border-radius:var(--rc);color:var(--oncell)}.hx path{stroke:var(--line);stroke-width:var(--lw,5);transition:fill .35s var(--e)}.hx .c{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:scale .3s var(--e)}.hx .c:focus{outline:none}.hx .c:focus-visible path{stroke:var(--focus);stroke-width:9}.hx text{fill:var(--oncell);font:var(--fw,1000) 46px/1 var(--ui);pointer-events:none}.hx .t0 text{fill:var(--ai)}.hx .t1 text{fill:var(--bi)}
 @media(hover:hover){.hx .c:hover{scale:.93}.hx .c:hover path{fill:var(--acc)}.hx .c:hover text{fill:var(--onacc)}}
@@ -27,7 +27,7 @@
 </style></head><body>
 <header class="top"><b>وصّل الحروف</b><a class="link" href="play.html" data-cut="الألعاب">كل الألعاب</a><span id="rc" hidden></span><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button><button class="link" id="b-undo" type="button" data-sfx="back" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button><button class="link" id="b-out" type="button" data-sfx="back" hidden>خروج</button></header>
 <main class="stage" id="stage"></main>
-<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="room.js"></script>
+<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="best.js"></script><script src="room.js"></script>
 <script>
 {
 const st=$('stage');Poster.stage(st);const HR=50,W=Math.sqrt(3)*HR;let T=keep('hr.game'),tick=0;
@@ -61,13 +61,13 @@ function setup(msg=''){
   stop();bars(false);st.onclick=st.onkeydown=null;if(R){R.scr='lobby';tell()}const S=keep('hr.set')||{};let z=S.z||5,time=S.time||30,bz=S.bz??1,cats=chosen(S.cats);
   st.innerHTML=`<span class="numeral" aria-hidden="true">03</span><div class="wrapx"><div class="lead"><h2><span>وصّل</span><span class="r">الحروف</span></h2><button class="btn sun" id="b-room" type="button">${R?'ارجعوا للغرفة':'افتحوا غرفة بالجوالات'}</button><button class="btn" id="b-go" type="button">${R?'ابدؤوا لعبة جديدة':'ابدؤوا على هذي الشاشة'}</button>${T?'<button class="btn" id="b-res" type="button">كملوا اللعبة اللي قبل</button>':''}${R?'<button class="link" id="b-close" type="button">اقفلوا الغرفة</button>':''}<p class="err" id="e" role="alert" ${msg?'':'hidden'}>${esc(msg)}</p></div><div class="opts-x">
   <div class="card"><div class="grid2"><div><label class="lab" for="n0">من فوق لتحت</label><input class="in a" id="n0" maxlength="16" autocomplete="off" value="${esc(S.n?.[0]||'الفريق الأول')}"></div><div><label class="lab" for="n1">من اليمين لليسار</label><input class="in b" id="n1" maxlength="16" autocomplete="off" value="${esc(S.n?.[1]||'الفريق الثاني')}"></div></div>
-  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<span class="lab">طريقة الجواب</span>${seg('bz',bz,[[1,'الأسرع يضغط'],[0,'بدون أزرار']])}</div>
+  <span class="lab">حجم اللوحة</span>${seg('z',z,[[4,'4 × 4'],[5,'5 × 5']])}<div id="bst"></div><span class="lab">وقت السؤال</span>${seg('time',time,[[15,'15 ث'],[30,'30 ث'],[60,'60 ث']])}<span class="lab">طريقة الجواب</span>${seg('bz',bz,[[1,'الأسرع يضغط'],[0,'بدون أزرار']])}</div>
   <div class="card"><div id="cats"></div><div id="left"></div></div>
   ${R?'':'<form class="card" id="f-code"><label class="lab" for="i-code">عندكم رمز غرفة؟</label><div class="row"><input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="1234" style="text-align:center;letter-spacing:3px"><button class="btn" type="submit">ادخل</button></div></form>'}
   <div class="card"><h3>كيف نلعب؟</h3><p>اختاروا كم فئة تبون، والأسئلة تجي منها. وإذا خلصت أسئلة فئاتكم الجديدة لحرف، نكمّل له من الأسئلة العامة. بعدها اختاروا حرف، والحكم يقرأ السؤال. الجواب يبدأ بنفس الحرف، بدون «ال» التعريف. الشاشة هذي للوحة، وكل واحد يدخل الغرفة من جواله ويختار فريقه. لما يطلع السؤال، اللي يضغط الزر أول يقول الجواب. إذا غلط، تروح الفرصة للفريق الثاني. وتقدرون تلعبون بدون جوالات بالزرين اللي على الشاشة. اللي يجاوب صح ياخذ الخلية ويختار الحرف اللي بعده. أول فريق يوصّل ضلعيه بخلايا متلاصقة يفوز بالجولة. وإذا السؤال ما ناسبكم، اضغطوا <b>سؤال ثاني</b>.</p></div></div></div>`;
   const left=Seen.bar($('left'),()=>pools(cats).map(x=>x.q));
   Cats.pick($('cats'),{all:HAVE,sel:cats,sub:c=>Cats.qs(c.k),on:s=>{cats=s;left()}});
-  segs(st,(k,v)=>k==='z'?z=v:k==='bz'?bz=v:time=v);
+  const bst=Best.bar($('bst'),'hr',()=>z);segs(st,(k,v)=>{k==='z'?z=v:k==='bz'?bz=v:time=v;bst()});
   if($('b-res'))$('b-res').onclick=()=>{if(R){T.buzz=1;R.scr='play'}play()};
   const cfg=()=>{const n=[0,1].map(i=>$('n'+i).value.trim()||NAMES[i]);keep('hr.set',{z,time,n,bz,cats:cats.length<IDS.length?cats:null})};
   $('b-go').onclick=()=>{cfg();begin()};
@@ -173,13 +173,13 @@ $('b-out').onclick=()=>{leave();clearHash();setup()};
 
 /* ===== اللعبة ===== */
 /* الحروف اللي لها أكثر من سؤال في الفئات المختارة تطلع أول */
-function round(){const cs=chosen(T.cats),k=l=>Math.min(2,pool(l,cs).length);T.g=shuf(shuf(Object.keys(LETTERS)).map(l=>[l,k(l)]).sort((a,b)=>b[1]-a[1]).slice(0,T.z*T.z)).map(([l])=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=null;T.hist=[];Sfx.calm();Sfx.play('start');play();Poster.cut('الجولة '+(T.w[0]+T.w[1]+1))}
+function round(){const cs=chosen(T.cats),k=l=>Math.min(2,pool(l,cs).length);T.g=shuf(shuf(Object.keys(LETTERS)).map(l=>[l,k(l)]).sort((a,b)=>b[1]-a[1]).slice(0,T.z*T.z)).map(([l])=>({l,o:-1}));T.turn=Math.random()*2|0;T.cur=null;T.win=T.rec=null;T.at=Date.now();T.hist=[];Sfx.calm();Sfx.play('start');play();Poster.cut('الجولة '+(T.w[0]+T.w[1]+1))}
 const near=i=>{const z=T.z,r=i/z|0,c=i%z,s=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+s],[r-1,c+s],[r+1,c-1+s],[r+1,c+s]].filter(([y,x])=>y>=0&&x>=0&&y<z&&x<z).map(([y,x])=>y*z+x)};
 /* فريق 0 يوصّل فوق بتحت، وفريق 1 يوصّل الجانبين */
 function path(t){const z=T.z,from=new Map(),qu=[];T.g.forEach((c,i)=>{if(c.o===t&&(t?i%z===0:i<z)){from.set(i,-1);qu.push(i)}});
   while(qu.length){const i=qu.shift();if(t?i%z===z-1:i>=z*(z-1)){const p=[];for(let k=i;k>=0;k=from.get(k))p.push(k);return p}for(const n of near(i))if(T.g[n].o===t&&!from.has(n)){from.set(n,i);qu.push(n)}}return null}
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
-$('b-undo').onclick=()=>{if(!T.hist.length)return;const{hist}=T;T=fix({...JSON.parse(hist.pop()),hist});Sfx.calm();if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()};
+$('b-undo').onclick=()=>{if(!T.hist.length)return;if(T.win)Best.back(T.rec);const{hist}=T;T=fix({...JSON.parse(hist.pop()),hist});Sfx.calm();if(T.cur?.r&&T.cur.by==null)arm(T.cur);play()};
 /* الجديد من الفئات المختارة، ثم الجديد من أسئلة الحرف العامة، ثم الأقدم ظهوراً */
 function nextQ(l){const mine=pool(l,chosen(T.cats)),ord=a=>Seen.order(a,x=>x.q),all=[...ord(mine),...ord(ROWS[l].filter(x=>x.b&&!mine.includes(x)))],x=all.find(x=>Seen.fresh(x.q))||ord(all)[0],old=!Seen.fresh(x.q);Seen.mark(x.q);return{q:x.q,a:x.a,c:x.c,old}}
 function svg(){
@@ -194,7 +194,7 @@ const bzHtml=u=>u.by!=null?`<div class="lk" style="--f:var(--${'ab'[u.by]});--i:
 function play(){
   stop();bars(true);save();tell();const u=T.cur,c=u&&T.g[u.i],q=c&&u.q&&[u.q,u.a],ct=q&&CATS.find(x=>x.id===u.c);
   st.innerHTML=`<div class="play">${svg()}<div class="side"><div class="ts">${T.n.map((n,i)=>`<div style="--t:var(--${'ab'[i]});--ti:var(--${'ab'[i]}i)">${esc(n)}<div class="big">${T.w[i]}</div><small>${i?'يمين ويسار':'فوق وتحت'}</small>${R?`<small id="pl${i}"></small>`:''}</div>`).join('')}</div><div class="card pan">${
-    T.win?`<h2>الفايز<span class="slab">${esc(T.n[T.win.t])}</span></h2><p>وصّلوا ضلعيهم وكسبوا الجولة.</p><button class="btn sun" id="b-round" type="button">جولة جديدة</button>`
+    T.win?`<h2>الفايز<span class="slab">${esc(T.n[T.win.t])}</span></h2><p>وصّلوا ضلعيهم وكسبوا الجولة${T.rec?' خلال '+Best.val('hr',T.rec.s):''}.</p>${Best.line(T.rec)}<button class="btn sun" id="b-round" type="button">جولة جديدة</button>`
     :!u?`<h3>يختار ${esc(T.n[T.turn])}</h3><p>اضغطوا على حرف من اللوحة.</p>`
     :c.o>=0?`<h3>خلية ${c.l} مع ${esc(T.n[c.o])}</h3><div class="row"><button class="btn" id="b-free" type="button">فضّوا الخلية</button><button class="btn" id="b-x" type="button">رجوع</button></div>`
     :`<div class="hd"><span class="big">${c.l}</span>${ct?`<span class="ct">${pic(ct.m)}${esc(ct.name)}</span>`:''}<span class="big sec" id="sec"></span></div><p class="qq">${esc(q[0])}</p>${u.old?'<p>خلصت أسئلة هذا الحرف الجديدة، هذا سؤال طلع قبل.</p>':''}${T.buzz&&!u.show?bzHtml(u):u.show?`<div class="an">${esc(q[1])}</div><p>مين جاوب صح؟</p><div class="row"><button class="btn a" data-w="0" type="button">${esc(T.n[0])}</button><button class="btn b" data-w="1" type="button">${esc(T.n[1])}</button></div><div class="row"><button class="btn" id="b-other" type="button">ولا أحد، سؤال ثاني</button></div>`:`<button class="btn sun" id="b-show" type="button">أظهر الجواب</button><div class="row"><button class="btn" id="b-other" type="button">سؤال ثاني</button><button class="link" id="b-x" type="button">غيّروا الحرف</button></div>`}`}</div></div></div>`;
@@ -205,7 +205,7 @@ function play(){
   st.querySelectorAll('.bz').forEach(b=>{b.onpointerdown=()=>{if(can(+b.dataset.b))hold=true;buzz(+b.dataset.b)};b.onclick=()=>buzz(+b.dataset.b)});
   st.onclick=e=>{const g=e.target.closest('.c'),w=e.target.closest('[data-w]'),id=e.target.id;
     if(g)open(+g.dataset.i);
-    else if(w){const t=+w.dataset.w;push();c.o=t;T.turn=t;T.cur=null;const p=path(t);if(p){T.win={t,p};T.w[t]++;WIN()}else GOOD(t);play()}
+    else if(w){const t=+w.dataset.w;push();c.o=t;T.turn=t;T.cur=null;const p=path(t);if(p){T.win={t,p};T.w[t]++;const s=T.at?Math.max(1,Math.round((Date.now()-T.at)/1000)):0;/* جولة أطول من ساعتين يعني انقطعت، ما تنحسب */T.rec=s&&s<7200?Best.put('hr',T.z,s,T.n[t]):null;WIN(T.rec?.up?'رهيب!':'فوز!',T.rec?.up?'record':'win')}else GOOD(t);play()}
     else if(id==='b-no'){push();u.out.push(u.by);BAD();if(u.out.length>1){u.by=null;u.show=1}else{u.left=Math.max(u.left,ANS);arm(u)}play()}
     else if(id==='b-show'){u.show=1;Sfx.play('reveal');play()}
     else if(id==='b-other'){push();Object.assign(u,other());if(T.buzz)arm(u);Sfx.play('shuffle');play()}
