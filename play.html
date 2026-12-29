@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><title>كل الألعاب | TOAGH</title><meta name="description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock"><meta name="theme-color" content="#111111">
+<link rel="canonical" href="https://toagh.github.io/play.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="كل الألعاب | TOAGH"><meta property="og:description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف."><meta property="og:url" content="https://toagh.github.io/play.html"><meta property="og:image" content="https://toagh.github.io/shots/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="themes.css"><script src="poster.js"></script>
+<style>.mast h1 a{color:inherit;text-decoration:none}</style></head><body>
+<main class="hub"><div class="side-h">
+<div class="mast"><h1 dir="ltr"><a href="./">TOAGH</a></h1><p dir="ltr">The One Arabic Games Hub</p><button class="link theme-b" type="button">الثيم</button></div>
+<p class="shout"><span>يلا</span><span class="slab">نلعب</span></p>
+<p class="pitch">ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش. المكان لكم.</p>
+<form class="codef" id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form>
+</div><nav class="menu" id="games" aria-label="الألعاب"></nav></main>
+<script src="common.js"></script><script src="games.js"></script>
+<script>
+{
+$('games').innerHTML=GAMES.map((g,k)=>`<a class="mi" href="${g.u}" data-cut="${g.n}"><span class="num" aria-hidden="true">${String(k+1).padStart(2,0)}</span><h2 class="ttl">${g.n}</h2><span class="tx"><b>${g.p}</b><small>${g.i}</small></span><span class="art">${g.a}</span></a>`).join('');
+$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5||c.length===4)Poster.go((c.length===4?'huroof':'jawab')+'.html#'+c,'ادخل!');else $('i-code').focus()};
+/* زر «عندك رمز غرفة؟» في الصفحة الرئيسية يوصل هنا */
+if(location.hash==='#code'){$('i-code').scrollIntoView({block:'center'});$('i-code').focus({preventScroll:true})}
+}
+</script></body></html>

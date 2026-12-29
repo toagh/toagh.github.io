@@ -1,0 +1,16 @@
+{
+  "name": "TOAGH, The One Arabic Games Hub",
+  "short_name": "TOAGH",
+  "description": "ألعاب جماعية بالعربي للشلة، من المتصفح",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./play.html",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0e0d0d",
+  "theme_color": "#0e0d0d",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

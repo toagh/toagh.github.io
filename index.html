@@ -1,31 +1,111 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><title>TOAGH</title><meta name="description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف.">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock"><meta name="theme-color" content="#111111">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>TOAGH | ألعاب جماعية بالعربي للشلة</title><meta name="description" content="TOAGH (The One Arabic Games Hub): ثلاث ألعاب جماعية بالعربي تشتغل من المتصفح. أسئلة بالغرف، تحدي فريقين، ووصل الحروف. ببلاش وبدون تحميل.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="darkreader-lock"><meta name="theme-color" content="#111111">
+<link rel="canonical" href="https://toagh.github.io/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="TOAGH | ألعاب جماعية بالعربي للشلة"><meta property="og:description" content="ثلاث ألعاب جماعية بالعربي تشتغل من المتصفح، ببلاش وبدون تحميل."><meta property="og:url" content="https://toagh.github.io/"><meta property="og:image" content="https://toagh.github.io/shots/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="themes.css"><script src="poster.js"></script>
-<script>/* روابط الدعوة القديمة كانت على هذه الصفحة */if(/^#\d{5}$/.test(location.hash))location.replace('jawab.html'+location.hash)</script></head><body>
-<main class="hub"><div class="side-h">
-<div class="mast"><h1 dir="ltr">TOAGH</h1><p dir="ltr">The One Arabic Games Hub</p><button class="link theme-b" type="button">الثيم</button></div>
-<p class="shout"><span>يلا</span><span class="slab">نلعب</span></p>
-<p class="pitch">ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش. المكان لكم.</p>
-<form class="codef" id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form>
-</div><nav class="menu" id="games" aria-label="الألعاب"></nav></main>
-<script src="common.js"></script>
+<script>/* روابط الدعوة القديمة كانت على هذه الصفحة */if(/^#\d{5}$/.test(location.hash))location.replace('jawab.html'+location.hash)</script>
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+:is(.nav,.hero,.foot,.w){width:100%;max-width:1360px;margin-inline:auto;padding-inline:max(4vw,18px)}
+.nav{display:flex;align-items:center;gap:4px 10px;padding-block:14px;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:400 38px/1 var(--num);font-weight:var(--fwn,400);margin-left:auto}.brand svg{width:40px;height:40px;display:block}
+.nav .link:not(.theme-b){text-decoration-color:transparent}.nav .btn{min-height:46px;font-size:18px;padding:4px 22px;margin-inline-start:8px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px clamp(24px,4vw,72px);align-items:center;min-height:min(820px,calc(100svh - 78px));padding-block:14px 60px}
+.hero h1{font-size:clamp(40px,3.95vw,68px);line-height:1.3;font-weight:var(--fw,1000)}
+:root{--wr:2.36}[data-theme=blue]{--wr:3.42}[data-theme=sun]{--wr:3.22}[data-theme=jade]{--wr:3.36}[data-theme=pulse]{--wr:4.12}[data-theme=mono]{--wr:3.72}/* عرض كلمة TOAGH بخط كل ثيم */
+.word{display:block;font:400 calc(min(38vw,560px)/var(--wr))/1.02 var(--num);font-weight:var(--fwn,400);direction:ltr;width:max-content;letter-spacing:-.005em}
+.hero .slab{margin-top:.06em;white-space:nowrap}
+.word,.hero .slab{animation:var(--ent) var(--tt) var(--e) backwards}.hero .slab{animation-delay:calc(var(--st)*2)}.hero p,.go,.hero small,.pile>*{animation:var(--en) var(--ti-) var(--e) calc(var(--st)*4) backwards}.pile>:nth-child(2){animation-delay:calc(var(--st)*6)}.pile>:nth-child(3){animation-delay:calc(var(--st)*8)}
+.hero p{font-size:clamp(17px,1.35vw,21px);font-weight:600;max-width:36ch;margin:22px 0 24px}
+.go{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}.go .btn{min-height:76px;font-size:30px;padding:8px 44px}.hero small{display:block;margin-top:18px;font-size:15px;font-weight:600;color:var(--dim)}
+
+/* صور اللعبة: إطارها من شكل الثيم */
+.shot{position:relative;isolation:isolate;margin:0;padding:clamp(5px,.55vw,9px)}.shot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sheet);border-radius:var(--rc);clip-path:var(--cc);box-shadow:var(--sc);outline:var(--shot-o,none);outline-offset:-3px}
+.shot img{display:block;width:100%;height:auto;border-radius:var(--rc);clip-path:var(--shot-c,var(--cc))}[data-theme=red]{--shot-c:none}html[data-theme=red] .shot{padding:15px 12px 9px}
+.phone{margin:0;padding:clamp(4px,.55vw,8px);background:#0b0b0c;border-radius:14%/7.8%;box-shadow:0 0 0 2px #ffffff38,0 24px 50px -18px #000a}.phone img{display:block;width:100%;height:auto;border-radius:11%/6.1%}
+.pile{position:relative;padding:3% 0 9%}.pile .shot{width:94%;rotate:-3deg}.pile .shot+.shot{width:62%;margin:-15% auto 0 0;rotate:4deg;z-index:2}.pile .phone{position:absolute;z-index:3;width:23.5%;bottom:0;right:2%;rotate:5deg}
+
+section{position:relative}.band{padding-block:clamp(56px,7vw,110px)}.band h2{font-size:clamp(44px,6vw,96px);line-height:1.35}
+.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px clamp(28px,6vw,96px);align-items:center}.about p{font-size:clamp(20px,2.1vw,32px);line-height:1.75;font-weight:600}.about b{font:400 1.7em/1 var(--num);font-weight:var(--fwn,400);color:var(--mark);padding-inline:.06em}
+:root{--mark:var(--acc)}[data-theme=red]{--mark:#ff4a63}[data-theme=sun]{--mark:#8a3f00}[data-theme=jade]{--mark:#8ff0c4}[data-theme=mono]{--shot-o:3px solid #000}
+
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(28px,5vw,84px);align-items:center;padding-block:clamp(26px,3.6vw,56px)}
+.game:nth-of-type(even)>.pic{order:2}.game:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.game .pic{position:relative}.game:nth-of-type(odd) .shot{rotate:-1.6deg}.game:nth-of-type(even) .shot{rotate:1.6deg}.game .phone{position:absolute;width:23%;bottom:-9%;left:4%;rotate:-5deg}
+.game h3{font-size:clamp(40px,4.4vw,74px);line-height:1.45}.game .who{font-weight:700;color:var(--mark);font-size:17px}.game p{font-size:clamp(16.5px,1.2vw,19px);max-width:46ch;margin:8px 0 20px}
+.game .art{width:min(60%,300px);margin:auto}
+
+.icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 14px;margin-top:30px;text-align:center}.icons svg{display:block;width:min(96px,86%);aspect-ratio:1;margin:0 auto 6px;transition:transform .36s var(--e)}.icons div{font:var(--fw,1000) clamp(16px,1.35vw,21px)/1.4 var(--ui);font-synthesis:none}@media(hover:hover){.icons div:hover svg{transform:rotate(var(--tw,-9deg)) scale(1.14)}}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,6vw,96px);margin-top:26px}.feats div{border-top:3px solid var(--line2);padding:20px 0 30px}.feats h3{font-family:var(--ui);font-size:clamp(25px,2.2vw,34px);line-height:1.45}.feats p{max-width:50ch;margin-top:4px}
+:root{--line2:color-mix(in srgb,var(--fg) 34%,transparent)}
+.lede{font-size:clamp(17px,1.4vw,21px);font-weight:600;max-width:52ch;margin-top:22px}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:28px}.six .tile small{min-height:0}.six .pv{height:auto;aspect-ratio:1/1.12}
+
+.how{background:var(--sheet);color:var(--ink);clip-path:var(--chow,none);padding-top:clamp(80px,10vw,150px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:26px;counter-reset:s}.steps div{counter-increment:s}.steps div::before{content:counter(s);display:block;font:400 96px/1.1 var(--num);font-weight:var(--fwn,400);color:var(--stepn,var(--acc))}.steps h3{font-family:var(--ui);font-size:28px;line-height:1.4}.steps p{font-weight:600}
+
+.cast{overflow:clip;padding-top:clamp(56px,7vw,110px)}.crew{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px;max-width:1360px;margin:34px auto 0;padding-inline:max(4vw,18px)}.crew svg{width:100%;aspect-ratio:1;overflow:visible;transition:transform .36s var(--e)}@media(hover:hover){.crew svg:hover{transform:translateY(-10px) rotate(-6deg)}}
+.last{text-align:center;display:grid;justify-items:center;gap:clamp(44px,6vw,92px)}.yalla{margin:0;font:var(--fw,1000) clamp(60px,10.5vw,180px)/1.3 var(--disp);font-synthesis:none;display:flex;gap:.18em;transform:rotate(-4deg)}[data-theme=pulse]{:is(.yalla,.game h3){font-weight:800}.game h3{font-size:clamp(50px,5.6vw,92px);line-height:1.2}}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-block:22px 30px;border-top:3px solid var(--line2)}.foot p{margin-inline-end:auto;font-weight:600;font-size:15px}
+
+@media(max-width:1000px){.nav .sec-l{display:none}.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:6px 34px;gap:30px}.word{font-size:calc(min(82vw,620px)/var(--wr))}.hero h1{font-size:min(8.8vw,64px)}.hero p{margin:16px 0 20px}.go .btn{flex:1 1 100%}.go .link{margin-inline:auto}.hero small{text-align:center}
+.about,.game,.game:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.game:nth-of-type(even)>.pic{order:0}.game .phone{bottom:-5%}.game .btn{width:100%}
+.icons{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px}.icons div{font-size:15px}.feats,.steps{grid-template-columns:minmax(0,1fr)}.steps div:nth-child(n){margin-top:0;display:grid;grid-template-columns:64px 1fr}.steps div::before{font-size:76px;grid-row:1/3}}
+@media(max-width:560px){.brand{font-size:32px}.brand svg{width:34px;height:34px}.nav .btn{padding:4px 16px;margin:0}.six{grid-template-columns:repeat(2,minmax(0,1fr))}.icons{grid-template-columns:repeat(3,minmax(0,1fr))}.yalla{font-size:17vw}.crew{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}}
+</style></head><body>
+<header class="nav"><a class="brand" href="./" dir="ltr" aria-label="TOAGH"><svg viewBox="4 5 56 56" aria-hidden="true"><path fill="var(--acc)" d="M5 13 59 6l-3 51-48 3z"/><path fill="var(--onacc)" d="m14 18 36-4.7.7 11.2-11.7 1.5L40.5 52l-12.3 1.5-1.3-25.9-12.1 1.6z"/></svg>TOAGH</a>
+<a class="link sec-l" href="#games">الألعاب</a><a class="link sec-l" href="#features">المميزات</a><a class="link sec-l" href="#how">كيف تلعبون</a><button class="link theme-b" type="button">الثيم</button><a class="btn sun" href="play.html" data-cut="يلا!">العبوا</a></header>
+<main>
+<section class="hero"><div>
+<h1><span class="word">TOAGH</span><span class="slab">ألعاب الشلة بالعربي</span></h1>
+<p>ثلاث ألعاب جماعية تشتغل من المتصفح. افتحوها على شاشة، وادخلوا من جوالاتكم، وابدؤوا.</p>
+<div class="go"><a class="btn sun" href="play.html" data-cut="يلا!">العبوا الآن</a><a class="link" href="play.html#code">عندك رمز غرفة؟</a></div>
+<small>ببلاش، وبدون تحميل، وبدون تسجيل.</small></div>
+<div class="pile" id="pile"></div></section>
+
+<section class="band"><div class="w about"><h2>وش هو<br>TOAGH؟</h2>
+<p>اسمه اختصار <bdi dir="ltr">The One Arabic Games Hub</bdi>. مكان واحد فيه <b id="n-g">3</b> ألعاب للقعدات، تلعبونها بأسئلة من <b id="n-c">12</b> فئة وأكثر من <b id="n-q">1200</b> سؤال، كلها بالعربي.</p></div></section>
+
+<section class="band" id="games" style="padding-top:0"><div class="w"><h2>الألعاب</h2><div id="list"></div></div></section>
+
+<section class="band" id="features" style="padding-top:clamp(20px,3vw,48px)"><div class="w"><h2>اختاروا فئاتكم</h2><p class="lede">فئة وحدة أو كلها، في كل لعبة. أو اضغطوا رقم وخلوا الخلطة علينا.</p><div class="icons" id="icons"></div>
+<div class="feats" style="margin-top:clamp(44px,6vw,84px)">
+<div><h3>جوالاتكم هي الأزرار</h3><p>ادخلوا الغرفة برمز أو كود من متصفح الجوال. في جيب الجواب كل واحد يجاوب من جواله، وفي وصّل الحروف جوالك هو زر الضغط.</p></div>
+<div><h3>أسئلة ما تتكرر</h3><p>كل جهاز يتذكر الأسئلة اللي طلعت عليه في أي لعبة، ويعطيكم الجديد أول. وإذا ما ناسبكم السؤال، اضغطوا «سؤال ثاني».</p></div>
+<div><h3>اكتبوا أسئلتكم</h3><p>سوّوا فئة عن شلتكم في جيب الجواب. وإذا صار فيها ستة أسئلة أو أكثر، تطلع لكم في لوحة التحدي بعد.</p></div>
+<div><h3>على أي شاشة</h3><p>تلفزيون أو لابتوب أو جوال. الشاشة تكبر معكم، واللعبة تتذكر وين وقفتوا في لوحة التحدي ووصّل الحروف.</p></div></div></div></section>
+
+<section class="band" id="themes" style="padding-top:0"><div class="w"><h2>ستة ثيمات</h2><p class="lede">اضغطوا على واحد، وتتغير الصفحة كلها. وتقدرون تغيرونه في نص اللعبة بدون ما تضيع.</p><div class="six" id="six"></div></div></section>
+
+<section class="band how" id="how"><div class="w"><h2>كيف تلعبون؟</h2><div class="steps">
+<div><h3>افتحوا اللعبة</h3><p>على تلفزيون أو لابتوب أو جوال. ما تحتاجون إلا متصفح وإنترنت.</p></div>
+<div><h3>اجمعوا الشلة</h3><p>شاركوا رمز الغرفة أو الكود، أو انقسموا فريقين على نفس الشاشة.</p></div>
+<div><h3>جاوبوا واكسبوا</h3><p>اجمعوا النقاط أو وصّلوا ضلعيكم. وإذا خلصتوا، ابدؤوا جولة ثانية بأسئلة جديدة.</p></div></div></div></section>
+
+<section class="cast"><div class="w"><h2 style="font-size:clamp(40px,5vw,80px);line-height:1.4"><span id="n-f">24</span> شخصية</h2><p class="lede">اختاروا وجوهكم في جيب الجواب قبل ما تدخلون الغرفة.</p></div><div class="crew" id="crew" aria-hidden="true"></div></section>
+
+<section class="band"><div class="w last"><p class="yalla"><span>يلا</span><span class="slab">نلعب</span></p><div class="go"><a class="btn sun" href="play.html" data-cut="يلا!">العبوا الآن</a></div></div></section>
+</main>
+<footer class="foot"><p><bdi dir="ltr">TOAGH, The One Arabic Games Hub</bdi></p><a class="link" href="play.html">كل الألعاب</a><a class="link" href="https://github.com/toagh/toagh.github.io">الكود على GitHub</a></footer>
+<script src="art.js"></script><script src="common.js"></script><script src="games.js"></script><script src="bank.js"></script>
 <script>
 {
-/* لإضافة لعبة جديدة: سوّ صفحتها، وأضف لها سطر هنا. ألوان الرسمة متغيرات من الثيم */
-const art=s=>`<svg viewBox="0 0 200 200" aria-hidden="true" font-family="var(--num)" font-weight="800" text-anchor="middle">${s}</svg>`;
-const hex=(x,y,l,f,c)=>`<path fill="${f}" d="M${x} ${y-42}l36 21v42l-36 21-36-21v-42z"/><text x="${x}" y="${y+14}" font-size="40" fill="${c}" font-family="var(--ui)">${l}</text>`;
-const tile=(x,y,t,f,c)=>`<path fill="${f}" d="M${x+6} ${y}h84l-6 54h-84z"/><text x="${x+45}" y="${y+40}" font-size="34" fill="${c}">${t}</text>`;
-const GAMES=[
-{u:'jawab.html',n:'جيب الجواب',p:'الكل ضد الكل، والأسرع ياخذ النقاط.',i:'1 إلى 16 لاعب، كل واحد من جواله',
- a:art(`<path fill="var(--i)" d="M100 0l18 34 34-18-2 39 39-2-20 33 31 22-35 17 17 35-39-3 2 39-33-20-22 24-18-35-34 18 2-39-39 3 19-34L-12 92l35-18L6 39l39 3-2-39 33 20z"/><text x="94" y="156" font-size="150" fill="var(--fx,var(--f))" font-family="var(--disp)" transform="rotate(-10 100 100)">؟</text>`)},
-{u:'lawha.html',n:'لوحة التحدي',p:'فريقين يختارون كم فئة يبون، وكل ما زادت نقاط السؤال صار أصعب.',i:'فريقين، على شاشة وحدة',
- a:art(`<g transform="rotate(-6 100 100)">${tile(4,10,200,'var(--i)','var(--fx,var(--f))')+tile(102,10,200,'var(--i)','var(--fx,var(--f))')+tile(-2,72,400,'var(--i)','var(--fx,var(--f))')+tile(96,72,400,'var(--a)','var(--ai)')+tile(-8,134,600,'var(--b)','var(--bi)')+tile(90,134,600,'var(--i)','var(--fx,var(--f))')}</g>`)},
-{u:'huroof.html',n:'وصّل الحروف',p:'اللي يضغط الزر أول يجاوب، والفريق اللي يوصّل ضلعيه يفوز.',i:'فريقين، شاشة وحدة وجوالاتكم أزرار',
- a:art(hex(62,34,'م','var(--i)','var(--fx,var(--f))')+hex(138,34,'ل','var(--a)','var(--ai)')+hex(24,100,'س','var(--b)','var(--bi)')+hex(100,100,'ع','var(--a)','var(--ai)')+hex(176,100,'ن','var(--i)','var(--fx,var(--f))')+hex(62,166,'ح','var(--a)','var(--ai)')+hex(138,166,'د','var(--b)','var(--bi)'))}
-];
-$('games').innerHTML=GAMES.map((g,k)=>`<a class="mi" href="${g.u}" data-cut="${g.n}"><span class="num" aria-hidden="true">${String(k+1).padStart(2,0)}</span><h2 class="ttl">${g.n}</h2><span class="tx"><b>${g.p}</b><small>${g.i}</small></span><span class="art">${g.a}</span></a>`).join('');
-$('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(c.length===5||c.length===4)Poster.go((c.length===4?'huroof':'jawab')+'.html#'+c,'ادخل!');else $('i-code').focus()};
+const img=([src,w,h,alt],now)=>`<img src="${src}" width="${w}" height="${h}" alt="${alt}" ${now?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+const shot=(s,now)=>`<figure class="shot">${img(s,now)}</figure>`,phone=(s,now)=>`<figure class="phone">${img(s,now)}</figure>`;
+/* الصور الجاية من games.js، ولعبة بدون صورة تطلع رسمتها */
+const withS=GAMES.filter(g=>g.s),withM=GAMES.find(g=>g.m);
+$('pile').innerHTML=withS.slice(1,3).reverse().map(g=>shot(g.s,1)).join('')+(withM?phone(withM.m,1):'');
+$('list').innerHTML=GAMES.map(g=>`<article class="game"><div class="pic">${g.s?shot(g.s):`<div class="art">${g.a}</div>`}${g.m?phone(g.m):''}</div><div><h3>${g.n}</h3><div class="who">${g.i}</div><p>${g.d||g.p}</p><a class="btn" href="${g.u}" data-cut="${g.n}">العبوا ${g.n}</a></div></article>`).join('');
+$('icons').innerHTML=BANK.map(c=>`<div>${pic(c.m)}${c.name}</div>`).join('');
+$('crew').innerHTML=FACES.map((_,k)=>`<svg><use href="#f-${k}"/></svg>`).join('');
+$('six').innerHTML=Poster.tiles();
+$('six').onclick=e=>{const b=e.target.closest('[data-set]');if(b){const r=b.getBoundingClientRect();Poster.set(b.dataset.set,{x:e.clientX||r.left+r.width/2,y:e.clientY||r.top})}};
+/* الأعداد من الملفات نفسها، عشان ما تقدم لما نضيف */
+const qs=BANK.reduce((n,c)=>n+c.qs.length,0);
+$('n-g').textContent=GAMES.length;$('n-c').textContent=BANK.length;$('n-q').textContent=Math.floor(qs/100)*100;$('n-f').textContent=FACES.length;
 }
 </script></body></html>
