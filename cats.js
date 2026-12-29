@@ -19,11 +19,11 @@ const Cats=(()=>{
     const draw=()=>{const t=info(s);say.textContent=count(s.length)+(t?'، '+t:'');mixB.hidden=s.length===N;
       el.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===s.length));
       el.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',s.includes(b.dataset.c)))};
-    const put=v=>{s=v;draw();on([...s])};
-    el.querySelector('.nums').onclick=e=>{const n=+e.target.closest('[data-n]')?.dataset.n;if(n&&n!==s.length)put(s.length===N?mix(ids).slice(0,n):n<s.length?s.slice(0,n):[...s,...mix(ids.filter(i=>!s.includes(i))).slice(0,n-s.length)])};
-    mixB.onclick=()=>put(mix(ids).slice(0,s.length));
+    const put=v=>{s=v;draw();on([...s])},cue=(id,n)=>window.Sfx?.play(id,n&&{rate:Sfx.note(n-1)});
+    el.querySelector('.nums').onclick=e=>{const n=+e.target.closest('[data-n]')?.dataset.n;if(n&&n!==s.length)cue('pick',n),put(s.length===N?mix(ids).slice(0,n):n<s.length?s.slice(0,n):[...s,...mix(ids.filter(i=>!s.includes(i))).slice(0,n-s.length)])};
+    mixB.onclick=()=>{cue('shuffle');put(mix(ids).slice(0,s.length))};
     el.querySelector('.pick').onclick=e=>{const i=e.target.closest('[data-c]')?.dataset.c;if(!i)return;
-      if(!s.includes(i))put([...s,i]);else if(s.length>1)put(s.filter(x=>x!==i));else say.textContent='لازم فئة وحدة على الأقل. اختاروا غيرها أول.'};
+      if(!s.includes(i)){cue('pick',s.length+1);put([...s,i])}else if(s.length>1){cue('unpick');put(s.filter(x=>x!==i))}else{cue('deny');say.textContent='لازم فئة وحدة على الأقل. اختاروا غيرها أول.'}};
     draw();
   }
   return{pick,count,qs}

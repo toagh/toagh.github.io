@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://toagh.github.io/lawha.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="لوحة التحدي | TOAGH"><meta property="og:description" content="لعبة أسئلة بين فريقين: اختاروا كم فئة تبون، وكل فئة ستة أسئلة على لوحة وحدة."><meta property="og:url" content="https://toagh.github.io/lawha.html"><meta property="og:image" content="https://toagh.github.io/shots/lawha.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="themes.css"><script src="poster.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?2"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?2"></script>
 <style>.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0 max(2vw,14px) 16px}
 .team{--f:var(--soft);--i:var(--fg);padding:8px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;transition:color .3s}.team::before{outline:3px solid var(--t);outline-offset:-3px}.team.on{--f:var(--t);--i:var(--ti)}
 .team b{font:var(--fw,1000) 22px/1.3 var(--ui);overflow-wrap:anywhere;flex:1 1 100px}.team b small{display:block;font:600 14px/1.4 var(--body)}.team .big{font-family:var(--num);font-weight:var(--fwn,400);font-size:46px;font-variant-numeric:tabular-nums}
@@ -27,9 +27,9 @@
 @media(max-width:820px){.bd{grid-template-columns:repeat(var(--nm),minmax(0,1fr));max-width:none}}
 @media(max-width:560px){.bd{grid-template-columns:repeat(var(--ns),minmax(0,1fr));gap:18px 16px}.teams{gap:14px}.team{padding:6px 18px 8px}.team .big{font-size:34px}.team b{flex-basis:100%;font-size:18px}.top b{font-size:22px}.bd h3{font-size:19px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px}.bd h3 svg{width:36px;margin:0;flex:none}}
 </style></head><body>
-<header class="top"><b>لوحة التحدي</b><a class="link" href="play.html" data-cut="الألعاب">كل الألعاب</a><button class="link theme-b" type="button">الثيم</button><button class="link" id="b-snd" type="button"></button><button class="link" id="b-undo" type="button" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
+<header class="top"><b>لوحة التحدي</b><a class="link" href="play.html" data-cut="الألعاب">كل الألعاب</a><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button><button class="link" id="b-undo" type="button" data-sfx="back" hidden>تراجع</button><button class="link" id="b-new" type="button" hidden>لعبة جديدة</button></header>
 <main class="stage" id="stage"></main>
-<script src="art.js"></script><script src="common.js"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js"></script>
+<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="seen.js"></script><script src="cats.js?2"></script>
 <script>
 {
 const st=$('stage');Poster.stage(st);const VAL=[200,200,400,400,600,600],HELP={opt:'أربع خيارات',dbl:'دبل',cut:'خصم'};
@@ -56,24 +56,24 @@ const item=q=>({q:q[1],a:q[2],o:shuf(q.slice(2))});
 function best(c,v,skip){const d=v/200,far=q=>c.m==='own'?0:Math.abs(q[0]-d),l=Seen.order(c.qs.filter(q=>!skip.includes(q[1])),q=>q[1]),f=l.filter(q=>Seen.fresh(q[1]));return(f.length?f:l).reduce((a,q)=>!a||far(q)<far(a)?q:a,null)}
 function another(){
   const u=T.cur,c=T.cats[u.x],q=c.q[u.y],src=cats().find(k=>k.id===c.id)||cats().find(k=>k.name===c.name),n=src&&best(src,q.v,T.cats.flatMap(k=>k.q.map(x=>x.q)));
-  if(!n){$('msg').textContent='ما فيه سؤال ثاني في هذه الفئة.';return}
-  push();u.old=!Seen.fresh(n[1]);Object.assign(q,item(n));Object.assign(u,{left:T.time,ph:0,show:0});Seen.mark(q.q);beep([520,0]);ask();
+  if(!n){Sfx.play('deny');$('msg').textContent='ما فيه سؤال ثاني في هذه الفئة.';return}
+  push();u.old=!Seen.fresh(n[1]);Object.assign(q,item(n));Object.assign(u,{left:T.time,ph:0,show:0});Seen.mark(q.q);Sfx.play('shuffle');ask();
 }
 function make(cs,n,time){
   const pick=c=>{const out=[];for(const v of VAL){const q=best(c,v,out.map(x=>x.q));out.push({v,...item(q),done:0})}return out};
   T={t:n.map(n=>({n,s:0,h:{opt:1,dbl:1,cut:1}})),cats:cs.map(c=>({id:c.id,name:c.name,m:c.m,q:pick(c)})),turn:0,time,cur:null,hist:[],over:0};
-  beep([440,0],[660,.12]);board();Poster.cut('يلا!');
+  Sfx.calm();Sfx.play('start');board();Poster.cut('يلا!');
 }
 const teams=()=>`<div class="teams">${T.t.map((t,i)=>`<div class="team ${i===T.turn?'on':''}" style="--t:var(--${'ab'[i]});--ti:var(--${'ab'[i]}i)"><b>${esc(t.n)}<small>${i===T.turn?'دوركم':'&nbsp;'}</small></b><span class="big">${t.s}</span><span class="pm"><button type="button" data-pm="${i},100" aria-label="زد 100 لـ ${esc(t.n)}">+</button><button type="button" data-pm="${i},-100" aria-label="نقص 100 من ${esc(t.n)}">−</button></span><span class="hp">${Object.keys(HELP).map(h=>`<i class="${t.h[h]?'':'used'}">${HELP[h]}</i>`).join('')}</span></div>`).join('')}</div>`;
 const push=()=>{const{hist,...x}=T;T.hist.push(JSON.stringify(x));if(T.hist.length>40)T.hist.shift()};
-$('b-undo').onclick=()=>{if(!T.hist.length)return;const h=T.hist,x=JSON.parse(h.pop());T={...x,hist:h};T.cur?ask():board()};
+$('b-undo').onclick=()=>{if(!T.hist.length)return;const h=T.hist,x=JSON.parse(h.pop());T={...x,hist:h};Sfx.calm();T.cur?ask():board()};
 function board(){
   stop();T.cur=null;if(T.cats.every(c=>c.q.every(q=>q.done)))return end();save();bars(true);
   const N=T.cats.length,C=N<7?N:N<13?Math.ceil(N/2):6;
   st.innerHTML=teams()+`<div class="bd ${N>6?'many':''}" style="--n:${C};--nm:${N===4?2:Math.min(3,N)};--ns:${Math.min(2,N)}">${T.cats.map((c,x)=>`<section class="${N<2?'':x%C<C/2?'sr':'sl'}"><h3>${pic(c.m)}<span>${esc(c.name)}</span></h3><div>${c.q.map((q,y)=>`<button type="button" data-q="${x},${y}" ${q.done?'disabled':''} class="${q.done?'w'+q.by:''}" aria-label="${esc(c.name)} ${q.v}">${q.v}</button>`).join('')}</div></section>`).join('')}</div>`;
   st.onclick=e=>{const b=e.target.closest('[data-q]'),p=e.target.closest('[data-pm]');
-    if(p){const[i,n]=p.dataset.pm.split(',').map(Number);push();T.t[i].s+=n;board()}
-    else if(b){const[x,y]=b.dataset.q.split(',').map(Number);push();T.cur={x,y,left:T.time,ph:0,use:{},show:0,old:!Seen.fresh(T.cats[x].q[y].q)};Seen.mark(T.cats[x].q[y].q);beep([520,0]);ask()}};
+    if(p){const[i,n]=p.dataset.pm.split(',').map(Number);push();T.t[i].s+=n;Sfx.play(n>0?'up':'down');board()}
+    else if(b){const[x,y]=b.dataset.q.split(',').map(Number);push();T.cur={x,y,left:T.time,ph:0,use:{},show:0,old:!Seen.fresh(T.cats[x].q[y].q)};Seen.mark(T.cats[x].q[y].q);Sfx.play('card',{rate:1.12-T.cats[x].q[y].v/3000});ask()}};
 }
 function ask(){
   stop();bars(true);save();const u=T.cur,c=T.cats[u.x],q=c.q[u.y],me=T.t[T.turn],ot=T.t[1-T.turn];
@@ -85,18 +85,18 @@ function ask(){
   const msg=()=>$('msg').textContent=u.show?'مين جاوب صح؟':u.ph===0?`الدور على ${me.n}${u.old?'. خلصت الأسئلة الجديدة هنا، هذا سؤال طلع قبل.':''}`:u.ph===1?`الفرصة الحين لـ ${ot.n}`:'خلص الوقت! أظهروا الجواب.',sec=()=>{const s=$('sec');s.textContent=u.show||u.ph>1?'':u.left;Poster.sec(s,u.show?'':u.left,u.ph?15:T.time)};msg();sec();
   let pause=false,at=Date.now()+u.left*1000;
   $('b-pause').hidden=u.show||u.ph>1;$('b-pause').onclick=()=>{pause=!pause;at=Date.now()+u.left*1000;$('b-pause').textContent=pause?'كمّل الوقت':'وقف الوقت'};
-  if(!u.show&&u.ph<2)tick=setInterval(()=>{if(pause)return;const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u.left)return;u.left=l;sec();if(l<=3&&l>0)beep([880,0,.05]);
-    if(!l){BAD();u.ph++;u.left=u.ph===1?15:0;at=Date.now()+u.left*1000;if(u.ph>1)$('b-pause').hidden=true;st.querySelectorAll('[data-h]').forEach(b=>b.disabled=b.getAttribute('aria-pressed')!=='true');msg();sec();save();if(u.ph>1)stop()}},200);
+  if(!u.show&&u.ph<2)tick=setInterval(()=>{if(pause)return;const l=Math.max(0,Math.ceil((at-Date.now())/1000));if(l===u.left)return;u.left=l;sec();Sfx.clock(l,u.ph?15:T.time);
+    if(!l){LATE();u.ph++;u.left=u.ph===1?15:0;at=Date.now()+u.left*1000;if(u.ph>1)$('b-pause').hidden=true;st.querySelectorAll('[data-h]').forEach(b=>b.disabled=b.getAttribute('aria-pressed')!=='true');msg();sec();save();if(u.ph>1)stop()}},200);
   st.onclick=e=>{const h=e.target.closest('[data-h]'),w=e.target.closest('[data-w]');
-    if(h&&!u.use[h.dataset.h]&&me.h[h.dataset.h]){u.use[h.dataset.h]=1;me.h[h.dataset.h]=0;beep([600,0],[800,.08]);ask()}
+    if(h&&!u.use[h.dataset.h]&&me.h[h.dataset.h]){u.use[h.dataset.h]=1;me.h[h.dataset.h]=0;Sfx.play('power');ask()}
     else if(e.target.id==='b-swap')another();
-    else if(e.target.id==='b-show'){u.show=1;beep([700,0]);ask()}
-    else if(w){const k=w.dataset.w;push();q.done=1;q.by=k;if(k!=='x'){const i=+k,mine=i===T.turn;T.t[i].s+=q.v*(mine&&u.use.dbl?2:1);if(mine&&u.use.cut)T.t[1-i].s-=q.v;GOOD()}else BAD();T.turn=1-T.turn;board()}};
+    else if(e.target.id==='b-show'){u.show=1;Sfx.play('reveal');ask()}
+    else if(w){const k=w.dataset.w;push();q.done=1;q.by=k;if(k!=='x'){const i=+k,mine=i===T.turn;T.t[i].s+=q.v*(mine&&u.use.dbl?2:1);if(mine&&u.use.cut)T.t[1-i].s-=q.v;GOOD(i,{bonus:mine&&u.use.dbl})}else BAD();T.turn=1-T.turn;board()}};
 }
 function end(){
   T.over=1;save();bars(true);const[a,b]=T.t,w=a.s===b.s?null:a.s>b.s?0:1;WIN(w===null?'تعادل!':'فوز!');
   st.innerHTML=`<div class="wrapx fin"><h2>${w===null?'<span class="slab">تعادل!</span>':'الفايز<br><span class="slab">'+esc(T.t[w].n)+'</span>'}</h2><div class="grid2">${T.t.map((t,i)=>`<div class="card" style="--f:var(--${'ab'[i]});--i:var(--${'ab'[i]}i)"><b>${esc(t.n)}</b><div class="big" style="font-size:56px">${t.s}</div></div>`).join('')}</div><button class="btn sun" id="b-ag" type="button">لعبة جديدة</button></div>`;
-  $('b-ag').onclick=()=>{T=null;keep('lw.game',null);setup()};
+  $('b-ag').onclick=()=>{Sfx.hush();T=null;keep('lw.game',null);setup()};
 }
 $('b-new').onclick=e=>{const b=e.currentTarget;if(T&&!T.over&&!b.dataset.s){b.dataset.s=1;b.textContent='متأكدين؟';setTimeout(()=>{delete b.dataset.s;b.textContent='لعبة جديدة'},3000);return}delete b.dataset.s;b.textContent='لعبة جديدة';stop();setup()};
 setup();

@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://toagh.github.io/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="TOAGH | ألعاب جماعية بالعربي للشلة"><meta property="og:description" content="ثلاث ألعاب جماعية بالعربي تشتغل من المتصفح، ببلاش وبدون تحميل."><meta property="og:url" content="https://toagh.github.io/"><meta property="og:image" content="https://toagh.github.io/shots/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="themes.css"><script src="poster.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?2"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?2" data-set="ui"></script>
 <script>/* روابط الدعوة القديمة كانت على هذه الصفحة */if(/^#\d{5}$/.test(location.hash))location.replace('jawab.html'+location.hash)</script>
 <style>
 html{scroll-behavior:smooth;scroll-padding-top:84px}
@@ -56,10 +56,10 @@ section{position:relative}.band{padding-block:clamp(56px,7vw,110px)}.band h2{fon
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:6px 34px;gap:30px}.word{font-size:calc(min(82vw,620px)/var(--wr))}.hero h1{font-size:min(8.8vw,64px)}.hero p{margin:16px 0 20px}.go .btn{flex:1 1 100%}.go .link{margin-inline:auto}.hero small{text-align:center}
 .about,.game,.game:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.game:nth-of-type(even)>.pic{order:0}.game .phone{bottom:-5%}.game .btn{width:100%}
 .icons{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px}.icons div{font-size:15px}.feats,.steps{grid-template-columns:minmax(0,1fr)}.steps div:nth-child(n){margin-top:0;display:grid;grid-template-columns:64px 1fr}.steps div::before{font-size:76px;grid-row:1/3}}
-@media(max-width:560px){.brand{font-size:32px}.brand svg{width:34px;height:34px}.nav .btn{padding:4px 16px;margin:0}.six{grid-template-columns:repeat(2,minmax(0,1fr))}.icons{grid-template-columns:repeat(3,minmax(0,1fr))}.yalla{font-size:17vw}.crew{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}}
+@media(max-width:560px){.nav{column-gap:2px}.brand{font-size:32px;gap:7px}.brand svg{width:34px;height:34px}.nav .btn{padding:4px 16px;margin:0}.six{grid-template-columns:repeat(2,minmax(0,1fr))}.icons{grid-template-columns:repeat(3,minmax(0,1fr))}.yalla{font-size:17vw}.crew{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}}
 </style></head><body>
 <header class="nav"><a class="brand" href="./" dir="ltr" aria-label="TOAGH"><svg viewBox="4 5 56 56" aria-hidden="true"><path fill="var(--acc)" d="M5 13 59 6l-3 51-48 3z"/><path fill="var(--onacc)" d="m14 18 36-4.7.7 11.2-11.7 1.5L40.5 52l-12.3 1.5-1.3-25.9-12.1 1.6z"/></svg>TOAGH</a>
-<a class="link sec-l" href="#games">الألعاب</a><a class="link sec-l" href="#features">المميزات</a><a class="link sec-l" href="#how">كيف تلعبون</a><button class="link theme-b" type="button">الثيم</button><a class="btn sun" href="play.html" data-cut="يلا!">العبوا</a></header>
+<a class="link sec-l" href="#games">الألعاب</a><a class="link sec-l" href="#features">المميزات</a><a class="link sec-l" href="#how">كيف تلعبون</a><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button><a class="btn sun" href="play.html" data-cut="يلا!">العبوا</a></header>
 <main>
 <section class="hero"><div>
 <h1><span class="word">TOAGH</span><span class="slab">ألعاب الشلة بالعربي</span></h1>
@@ -92,7 +92,7 @@ section{position:relative}.band{padding-block:clamp(56px,7vw,110px)}.band h2{fon
 <section class="band"><div class="w last"><p class="yalla"><span>يلا</span><span class="slab">نلعب</span></p><div class="go"><a class="btn sun" href="play.html" data-cut="يلا!">العبوا الآن</a></div></div></section>
 </main>
 <footer class="foot"><p><bdi dir="ltr">TOAGH, The One Arabic Games Hub</bdi></p><a class="link" href="play.html">كل الألعاب</a><a class="link" href="https://github.com/toagh/toagh.github.io">الكود على GitHub</a></footer>
-<script src="art.js"></script><script src="common.js"></script><script src="games.js"></script><script src="bank.js"></script>
+<script src="art.js"></script><script src="common.js?2"></script><script src="games.js"></script><script src="bank.js"></script>
 <script>
 {
 const img=([src,w,h,alt],now)=>`<img src="${src}" width="${w}" height="${h}" alt="${alt}" ${now?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
