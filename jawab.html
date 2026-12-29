@@ -30,7 +30,7 @@
 <div class="menu"><button class="mi" id="b-open" type="button"><span class="num" aria-hidden="true">01</span><span class="ttl">افتح غرفة</span><span class="tx"><b>لين 16 لاعب، كل واحد من جواله.</b></span><span class="art"><svg class="pic" aria-hidden="true"><use href="#m-game"/></svg></span></button>
 <button class="mi" id="b-solo" type="button"><span class="num" aria-hidden="true">02</span><span class="ttl">جرّب لوحدك</span><span class="tx"><b>جولة سريعة بدون غرفة.</b></span><span class="art"><svg class="pic" aria-hidden="true"><use href="#m-anime"/></svg></span></button>
 <button class="mi" id="b-edit" type="button"><span class="num" aria-hidden="true">03</span><span class="ttl">سوّوا فئتكم</span><span class="tx"><b>اكتبوا أسئلتكم وتطلع مع الفئات الجاهزة.</b></span><span class="art"><svg class="pic" aria-hidden="true"><use href="#m-own"/></svg></span></button></div></section>
-<section class="band"><div class="wrap"><h2>سبع فئات جاهزة</h2><div class="cats" id="homecats"></div></div></section>
+<section class="band"><div class="wrap"><h2 id="hcount">فئات جاهزة</h2><div class="cats" id="homecats"></div></div></section>
 <section class="band how"><div class="wrap"><h2>كيف نلعب؟</h2><div class="steps">
 <div><h3>واحد يفتح الغرفة</h3><p>يختار الفئات وعدد الأسئلة والوقت، ويطلع له رمز من خمسة أرقام.</p></div>
 <div><h3>الباقي يدخلون بالرمز</h3><p>كل واحد من جواله، لين 16 لاعب. ما يحتاجون تطبيق.</p></div>
@@ -100,6 +100,7 @@ $('b-snd').onclick=()=>{snd=!snd;keep('snd',snd?1:0);setSnd()};setSnd();
 let own=keep('cats')||[];
 const allCats=()=>[...BANK,...own.map(c=>({...c,m:'own',own:1}))];
 const level=(c,d)=>c.qs.map((q,x)=>({q,id:c.id+':'+x})).filter(({q})=>c.own||!d||(d===1?q[0]===1:q[0]>1));
+$('hcount').textContent=Cats.count(BANK.length)+' جاهزة';
 $('homecats').innerHTML=BANK.map(c=>`<div>${pic(c.m)}<h3>${c.name}</h3><p>${c.qs.length} سؤال</p></div>`).join('');
 
 /* ===== الشبكة: نفس الواجهة على Claude وعلى أي استضافة ===== */
@@ -276,11 +277,11 @@ function draw(){
     if(host){$('b-start').disabled=!V.pl.length;$('ppl').onclick=e=>{const b=e.target.closest('[data-kick]');if(b){G.ban.push(b.dataset.kick);delete G.pl[b.dataset.kick];commit()}}}
     else $('info').textContent=`${(V.cats||[]).join('، ')}. ${+V.n} سؤال، ${+V.dur} ثانية لكل سؤال.`;
   }
-  else if(V.ph==='ready'){if(fresh){screen(`<div class="ready">${pic(/^(game|anime|tv|movie|gen|hist|corp|own)$/.test(V.m)?V.m:'own')}<p style="font-weight:700">سؤال ${V.i+1} من ${+V.n}</p><h2 class="slab" style="font-size:clamp(56px,13vw,130px)">${esc(V.cat)}</h2></div>`,key);beep([330,0])}}
+  else if(V.ph==='ready'){if(fresh){screen(`<div class="ready">${pic(BANK.some(c=>c.m===V.m)?V.m:'own')}<p style="font-weight:700">سؤال ${V.i+1} من ${+V.n}</p><h2 class="slab" style="font-size:clamp(56px,13vw,130px)">${esc(V.cat)}</h2></div>`,key);beep([330,0])}}
   else if(V.ph==='q'){
     const el=Math.min(+V.el||0,V.dur*1000);
     if(fresh){shown=performance.now()-(host?0:Math.min(el,V.dur*1000));clearInterval(timer);
-      screen(`<div class="meta"><span>${pic(/^(game|anime|tv|movie|gen|hist|corp|own)$/.test(V.m)?V.m:'own')}سؤال ${V.i+1} من ${+V.n}</span><span class="big sec" id="sec"></span></div><div class="bar"><i style="animation-duration:${+V.dur}s;animation-delay:-${el/1000}s"></i></div><div class="card q" dir="rtl">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>`<button type="button" data-k="${k}"><i>${LET[k]}</i><span>${bdi(o)}</span></button>`).join('')}</div><p class="note" id="st"></p>${host?'<button class="btn sm" id="b-swap" type="button" style="align-self:center;min-width:150px">سؤال ثاني</button>':''}`,key);
+      screen(`<div class="meta"><span>${pic(BANK.some(c=>c.m===V.m)?V.m:'own')}سؤال ${V.i+1} من ${+V.n}</span><span class="big sec" id="sec"></span></div><div class="bar"><i style="animation-duration:${+V.dur}s;animation-delay:-${el/1000}s"></i></div><div class="card q" dir="rtl">${esc(V.q)}</div><div class="opts">${V.o.map((o,k)=>`<button type="button" data-k="${k}"><i>${LET[k]}</i><span>${bdi(o)}</span></button>`).join('')}</div><p class="note" id="st"></p>${host?'<button class="btn sm" id="b-swap" type="button" style="align-self:center;min-width:150px">سؤال ثاني</button>':''}`,key);
       if(host)$('b-swap').onclick=swapQ;
       stage.querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-k]');if(b)answer(+b.dataset.k)};
       const tick=()=>{const s=$('sec');if(!s)return clearInterval(timer);const l=Math.max(0,Math.ceil(V.dur-(performance.now()-shown)/1000));if(s.textContent!==String(l)){s.textContent=l;Poster.sec(s,l,V.dur);if(l<=3&&l>0)beep([880,0,.05])}};tick();timer=setInterval(tick,200)}
