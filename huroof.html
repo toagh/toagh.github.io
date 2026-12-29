@@ -40,7 +40,7 @@ document.addEventListener('visibilitychange',()=>{if((R||P)&&document.visibility
    اللي جوابها عربي وقصير ويبدأ بالحرف وتنفهم بدون خيارات */
 const word=s=>s.replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').split(/[^\u0621-\u064aA-Za-z0-9]+/).map(w=>w.replace(/^[وب]?ال(?=..)/,'')).filter(w=>w.length>2);
 const head=a=>{const l=a.replace(/^ال(?=[\u0621-\u064a]{2})/,'')[0];return'اأإآ'.includes(l)?'أ':l==='ه'?'هـ':l};
-const fits=([d,q,a])=>d<3&&/^[\u0621-\u0652 ]{2,24}$/.test(a)&&a.split(' ').length<4&&!/^(الملك|الإمام|الأمير|في|لا|أن|أنها) /.test(a)&&!/(أي|واحدة?) من |من هذ|من بين|التالي|الآتي|…/.test(q);
+const fits=([d,q,a])=>d<3&&/^[\u0621-\u0652 ]{2,24}$/.test(a)&&a.split(' ').length<4&&!/^(الملك|الإمام|الأمير|الشيخ|الكلبة|ملكة|حلاق|بلكمة|تحولوا|يرجع|في|لا|أن|أنها) /.test(a)&&!/(أي|واحدة?) من |من هذ|من بين|التالي|الآتي|…/.test(q);
 const CATS=[...BANK,...(keep('jj.cats')||[]).map(c=>({...c,m:'own'}))],ROWS={};
 const row=(l,q,a,c,b)=>ROWS[l]?.push({q,a,c,b,wq:word(q),wa:word(a)});
 for(const l in LETTERS){ROWS[l]=[];for(const[q,a,c]of LETTERS[l])row(l,q,a,BANK.some(x=>x.id===c)?c:'gen',1)}
