@@ -19,6 +19,7 @@
 <style>
 #home{overflow:clip}/* «توب 10» أعرض من أسماء باقي الألعاب، فالعنوان أصغر شوي في كل ثيم */
 @media(min-width:861px){html[data-theme=red] h1.shout{font-size:min(10.6vw,216px)}html[data-theme=blue] h1.shout{font-size:min(9.8vw,210px)}html[data-theme=jade] h1.shout{font-size:min(11.2vw,230px)}html[data-theme=mono] h1.shout{font-size:min(13.6vw,38vh)}}
+@media(min-width:900px){html[data-theme=red] .wrapx .lead h2{font-size:min(9.6vw,138px)}html[data-theme=mono] .wrapx .lead h2{font-size:min(10vw,134px);gap:0 .24em}}
 @media(max-width:860px){html[data-theme=sun] h1.shout{font-size:min(23.5vw,190px)}html[data-theme=blue] h1.shout{font-size:min(15.6vw,150px)}html[data-theme=jade] h1.shout{font-size:min(27vw,200px)}}
 .band{padding:clamp(44px,6vw,90px) max(5vw,16px)}.wrap{max-width:1240px;margin-inline:auto}.band h2{font-size:clamp(48px,7vw,110px);line-height:1.3}
 .how{background:var(--sheet);color:var(--ink);clip-path:var(--chow,none);padding-top:clamp(70px,9vw,140px)}
@@ -380,7 +381,7 @@ const DRAW={
 /* أرسل تخمين وما وصل حكمه للحين */
 const waiting=m=>role==='player'&&mine?.r===V.r&&mine.m>(+m.m||0);
 function draw(){
-  if(!V||!DRAW[V.ph])return;const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r,fresh=key!==lastKey;
+  if(!V||!DRAW[V.ph])return;const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+(mp||V.ph==='lobby'?'':'w'),fresh=key!==lastKey;
   if(fresh)stage.classList.toggle('tvs',role==='host'&&!mp&&V.ph!=='lobby');
   DRAW[V.ph](role==='host',mp,fresh,key);
   Object.assign(was,{ph:V.ph,on:V.pl.length});if(V.ph==='end'||V.ph==='lobby')was.top=was.pos=null;

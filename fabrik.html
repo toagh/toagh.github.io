@@ -314,7 +314,7 @@ const DRAW={
 /* أرسلت كذبة وما وصل ردها للحين */
 const wait=m=>mine?.r===V.r&&mine.w&&mine.m>(+m.m||0);
 function draw(){
-  if(!V||!DRAW[V.ph])return;const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+'.'+(V.st??''),fresh=key!==lastKey;
+  if(!V||!DRAW[V.ph])return;const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+'.'+(V.st??'')+(mp||V.ph==='lobby'?'':'w'),fresh=key!==lastKey;
   if(fresh){was.no=0;stage.classList.toggle('tvs',role==='host'&&!mp&&V.ph!=='lobby')}
   DRAW[V.ph](role==='host',mp,fresh,key);
   Object.assign(was,{ph:V.ph,on:V.pl.length,no:mp?.no||0});if(V.ph==='end'||V.ph==='lobby')was.top=was.pos=null;
