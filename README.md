@@ -21,6 +21,7 @@ TOAGH is a free hub of Arabic party games that run in the browser, with no downl
 | [جيب الجواب](https://toagh.github.io/jawab.html) | 1 إلى 16 لاعب، كل واحد من جواله | الكل ضد الكل، والأسرع ياخذ نقاط أكثر |
 | [لوحة التحدي](https://toagh.github.io/lawha.html) | فريقين على شاشة وحدة | لوحة فئات من 200 إلى 600 نقطة، وثلاث مساعدات لكل فريق |
 | [وصّل الحروف](https://toagh.github.io/huroof.html) | فريقين، والجوالات أزرار | الأسرع يجاوب، وأول فريق يوصّل ضلعيه يفوز |
+| [فبركها](https://toagh.github.io/fabrik.html) | 2 إلى 16 لاعب، كل واحد من جواله | اكتب كذبة تنصدق، واصطد الجواب الصحيح بين كذبات الباقين |
 
 ## المميزات
 
@@ -49,9 +50,10 @@ python3 -m http.server 8000
 | --- | --- |
 | `index.html` | الصفحة الرئيسية |
 | `play.html` | صفحة الألعاب ورمز الغرفة |
-| `jawab.html`، `lawha.html`، `huroof.html` | الألعاب |
+| `jawab.html`، `lawha.html`، `huroof.html`، `fabrik.html` | الألعاب |
 | `games.js` | قائمة الألعاب اللي تقرأها الصفحتين |
 | `bank.js` | كل الأسئلة |
+| `bluff.js` | أسئلة فبركها: معلومات غريبة وصحيحة، ومع كل وحدة ثلاث كذبات |
 | `seen.js` | ذاكرة الأسئلة اللي ما تتكرر |
 | `best.js` | أفضل نتيجة محفوظة لكل لعبة ولكل حجم جولة |
 | `cats.js` | اختيار الفئات |
