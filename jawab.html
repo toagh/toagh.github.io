@@ -343,7 +343,7 @@ function editor(id,msg){
 
 /* ===== البداية ===== */
 $('b-open').onclick=()=>setup(false);$('b-solo').onclick=()=>setup(true);$('b-edit').onclick=()=>editor();
-$('f-code').onsubmit=e=>{e.preventDefault();joinForm(digits($('i-code').value))};
+$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value),to={4:'huroof',6:'fabrik',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else joinForm(c)};
 const fromHash=()=>{const h=digits(location.hash);if(h.length===5&&!role)joinForm(h)};
 addEventListener('hashchange',fromHash);
 const live=tab('live');

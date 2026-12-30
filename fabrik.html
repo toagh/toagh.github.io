@@ -323,8 +323,8 @@ function draw(){
 
 /* ===== البداية ===== */
 $('b-open').onclick=()=>setup(1);$('b-tv').onclick=()=>setup(0);
-/* رمز لعبة ثانية؟ نوديك لها: 5 أرقام جيب الجواب، و4 وصّل الحروف */
-$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value);if(c.length===5||c.length===4)Poster.go((c.length===4?'huroof':'jawab')+'.html#'+c,'ادخل!');else joinForm(c)};
+/* رمز لعبة ثانية؟ نوديك لها: 4 وصّل الحروف، و5 جيب الجواب، و7 توب 10 */
+$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value),to={4:'huroof',5:'jawab',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else joinForm(c)};
 const fromHash=()=>{const h=digits(location.hash);if(h.length===6&&!role)joinForm(h)};
 addEventListener('hashchange',fromHash);
 const old=tab('live');

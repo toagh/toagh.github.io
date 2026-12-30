@@ -74,7 +74,7 @@ function setup(msg=''){
   $('b-room').onclick=async()=>{cfg();if(R)return lobby();const b=$('b-room');b.disabled=true;b.textContent='نفتح الغرفة…';
     try{await openRoom(String(1000+Math.random()*9000|0));lobby();Sfx.play('joined')}catch(x){R=null;setup(Room.WHY[x.k]||Room.WHY.net);Sfx.play('deny')}};
   if($('b-close'))$('b-close').onclick=()=>{closeRoom();setup()};
-  if($('f-code'))$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value);if(c.length===5)Poster.go('jawab.html#'+c,'ادخل!');else if(c.length===4)joinForm(c);else{Sfx.play('deny');$('i-code').focus()}};
+  if($('f-code'))$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value),to={5:'jawab',6:'fabrik',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else if(c.length===4)joinForm(c);else{Sfx.play('deny');$('i-code').focus()}};
 }
 const conf=()=>({z:5,time:30,n:NAMES,bz:1,...keep('hr.set')});
 function begin(){const{z,time,n,bz,cats}=conf();T={n,w:[0,0],z,time,cats:chosen(cats),buzz:R?1:bz,hist:[]};if(R)R.scr='play';round()}
