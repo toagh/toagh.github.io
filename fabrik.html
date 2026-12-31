@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="فبركها | TOAGH"><meta property="og:description" content="اكتب كذبة تنصدق، واصطد الجواب الصحيح بين كذبات أصحابك."><meta property="og:url" content="https://toagh.github.io/fabrik.html"><meta property="og:image" content="https://toagh.github.io/shots/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="common.css?4"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?3"></script>
+<link rel="stylesheet" href="common.css?4"><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="board.css"><script src="poster.js?2"></script><script src="sfx.js?3"></script>
 </head>
 <body>
 
@@ -85,7 +85,7 @@
 <div class="stage" id="stage" aria-live="polite"></div>
 </main>
 
-<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="bluff.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="best.js?2"></script><script src="room.js"></script>
+<script src="art.js"></script><script src="common.js?2"></script><script src="bank.js"></script><script src="bluff.js"></script><script src="seen.js"></script><script src="cats.js?2"></script><script src="best.js?2"></script><script src="board.js"></script><script src="room.js"></script>
 <script>
 {
 /* ===== أدوات ===== */
@@ -128,7 +128,7 @@ function quit(){clearInterval(timer);Sfx.hush();Sfx.calm();Sfx.phone(false);was=
 $('b-out').onclick=quit;
 
 /* اللاعب: الاسم والوجه، نفسهم في جيب الجواب */
-const whoHtml=()=>`<div class="card"><label class="lab" for="i-name">اسمك</label><input class="in" id="i-name" maxlength="14" autocomplete="off" value="${esc(me.n)}"><span class="lab" style="margin-top:14px">وجهك</span><div class="faces">${FACES.map((n,a)=>`<button type="button" data-face="${a}" aria-label="${n}" aria-pressed="${a===me.a}">${face(a)}</button>`).join('')}</div></div>`;
+const whoHtml=()=>`<div class="card"><label class="lab" for="i-name">اسمك</label><input class="in" id="i-name" maxlength="14" autocomplete="off" value="${esc(me.n)}"><span class="lab" style="margin-top:14px">وجهك</span><div class="faces">${FACES.map((n,a)=>`<button type="button" data-face="${a}" aria-label="${n}" aria-pressed="${a===me.a}">${face(a)}</button>`).join('')}</div>${Board.NOTE}</div>`;
 const saveMe=()=>{me.n=($('i-name')?.value??me.n).trim().slice(0,14)||'لاعب';keep('jj.me',me)};
 stage.addEventListener('click',e=>{const f=e.target.closest('[data-face]');if(f){me.a=+f.dataset.face;stage.querySelectorAll('[data-face]').forEach(b=>b.setAttribute('aria-pressed',b===f));Sfx.play('face',{rate:Sfx.note(me.a)})}});
 
@@ -160,8 +160,8 @@ async function openRoom(resume){
 
 /* ===== صاحب الغرفة هو الحكم: lobby ثم pick ثم write ثم vote ثم rev، وفي الأخير end ===== */
 const players=()=>Object.values(G.pl),live=()=>players().filter(p=>p.on);
-const phase=ph=>{G.ph=ph;G.t=Date.now();commit()};
-function start(){G.i=0;G.turn=Math.random()*16|0;G.asked=[];for(const p of players())Object.assign(p,{s:0,g:0,ok:0,f:0});round();Poster.cut('يلا!')}
+const phase=ph=>{G.ph=ph;G.t=Date.now();commit();if(ph==='end')Board.finish(G,commit)};
+function start(){Board.open('fabrik',G,G.n,commit);G.i=0;G.turn=Math.random()*16|0;G.asked=[];for(const p of players())Object.assign(p,{s:0,g:0,ok:0,f:0});round();Poster.cut('يلا!')}
 const clean=()=>{G.r++;for(const p of players())Object.assign(p,{w:null,m:0,no:0,k:null,g:0})};
 function round(){clean();const on=live();
   if(G.cats.length>1&&on.length){G.ch=on[G.turn++%on.length].i;G.cc=shuf(G.cats).slice(0,6);phase('pick')}else ask(G.cats[0])}
@@ -203,11 +203,11 @@ function sync(list){
   if(!G)return;let ch=false;const seen=new Set();
   for(const p of list){if(!p||typeof p.i!=='string'||p.i===myId||G.ban.includes(p.i))continue;const i=p.i.slice(0,12);
     let x=Object.hasOwn(G.pl,i)?G.pl[i]:null;if(!x){if(players().length>=MAX)continue;const b=String(p.n||'لاعب').slice(0,14);let n=b,k=2;while(players().some(y=>y.n===n))n=b+' '+k++;x=G.pl[i]={i,n,a:p.a|0,s:0,g:0,ok:0,f:0,on:1,w:null,m:0,no:0,k:null};ch=true}
-    seen.add(i);if(!x.on){x.on=1;ch=true}if(take(x,p))ch=true}
+    seen.add(i);Board.take(G,x,p);if(!x.on){x.on=1;ch=true}if(take(x,p))ch=true}
   for(const x of players())if(x.i!==myId&&!seen.has(x.i)&&x.on){if(G.ph==='lobby')delete G.pl[x.i];else x.on=0;ch=true}
   if(ch)commit()}
 function hostView(){
-  const ph=G.ph,q=G.q,v={ph,r:G.r,i:G.i,n:G.n,el:Date.now()-G.t,pl:players().map(p=>({i:p.i,n:p.n,a:p.a,s:p.s,on:p.on?1:0,
+  const ph=G.ph,q=G.q,v={ph,lb:Board.view(G),r:G.r,i:G.i,n:G.n,el:Date.now()-G.t,pl:players().map(p=>({i:p.i,n:p.n,a:p.a,s:p.s,on:p.on?1:0,
     ...(ph==='write'?{d:p.w?1:0,m:p.m,no:p.no}:{}),...(ph==='vote'?{d:p.k!=null?1:0,l:G.o.findIndex(o=>o.by.includes(p.i))}:{}),
     ...(ph==='rev'?{g:p.g,k:p.k??-1}:{}),...(ph==='end'?{ok:p.ok,f:p.f}:{})}))};
   if(ph==='lobby')Object.assign(v,{dur:G.dur,cats:allCats().filter(c=>G.cats.includes(c.id)).map(c=>c.name.slice(0,24)).slice(0,30)});
@@ -217,6 +217,8 @@ function hostView(){
   if(ph==='vote')Object.assign(v,{dur:G.vt,o:G.o.map(o=>o.t)});
   if(ph==='rev')Object.assign(v,{x:G.o.map(o=>({t:o.t,by:o.by,ok:o.ok?1:0})),sq:G.sq,st:G.st});
   return v}
+/* لوحة الصدارة: كل لاعب يدخل المباراة من جهازه، وتذكرته توصل للمضيف */
+const seat=()=>{if(V?.pl.some(p=>p.i===myId))Board.seat(V.lb,me,tk=>{if(role==='host'){if(G?.pl[myId])Board.take(G,G.pl[myId],{tk})}else net?.send(mePkt())})};
 function commit(){tab('live',{host:1,G,at:Date.now()});V=hostView();net?.send(V);draw()}
 
 /* ===== اللاعب المنضم ===== */
@@ -224,7 +226,7 @@ function joinForm(code,msg){
   screen(`<div class="wrapx"><div class="lead">${title('ادخل','الغرفة')}<button class="btn sun" id="b-join" type="button">ادخل</button><p class="err" id="e" role="alert" ${msg?'':'hidden'}>${esc(msg||'')}</p></div><div class="opts-x"><div class="card"><label class="lab" for="i-code2">رمز الغرفة</label><input class="in" id="i-code2" inputmode="numeric" maxlength="7" autocomplete="off" value="${esc(code)}" style="font-size:26px;text-align:center;letter-spacing:4px;font-weight:700"></div>${whoHtml()}</div></div>`);
   $('b-join').onclick=()=>{const c=digits($('i-code2').value);saveMe();if(c.length!==6){$('e').hidden=false;$('e').textContent='الرمز ستة أرقام.';Sfx.play('deny');return}enter(c)};
 }
-const mePkt=()=>({i:myId,n:me.n,a:me.a,...(mine||{})});
+const mePkt=()=>({i:myId,n:me.n,a:me.a,tk:Board.tk(V?.lb),...(mine||{})});
 async function enter(code){
   screen(`<div class="ready">${LOAD}<p class="big" style="font-size:34px">ندخلك الغرفة…</p></div>`,'load');
   role='player';joined=false;V=null;mine=null;let ended=false;Sfx.phone(true);
@@ -304,17 +306,17 @@ const DRAW={
       if(V.pl.length>1){const top=rk[0].i;if(was.top!=null){if(!mp?top!==was.top:pos<was.pos)Sfx.play('rankup',{delay:.7});else if(mp&&pos>was.pos)Sfx.play('rankdown',{delay:.7})}was.top=top;was.pos=pos}}
     if(host)$('b-next').onclick=step},
 
-  end(host,mp,fresh,key){if(!fresh)return;clearInterval(timer);
+  end(host,mp,fresh,key){if(!fresh)return Board.paint(V.lb,!!mp);clearInterval(timer);
     const rk=ranked(),mineP=mp||rk[0],rec=mineP&&Best.put('fb',+V.n,+mineP.s,String(mineP.n)),k=[...V.pl].sort((a,b)=>b.f-a.f)[0],tie=rk[1]&&rk[0].s===rk[1].s;
     const pd=(p,c,t)=>p?`<div class="${c}">${face(p.a)}${bdi(p.n)}<div class="blk"><div class="big">${t}</div>${+p.s}</div></div>`:'<div></div>';
-    screen(`<h2 style="text-align:center">${tie?'تعادل في الصدارة!':`الفايز ${bdi(rk[0]?.n)}!`}</h2><div class="pod">${pd(rk[1],'s',2)}${pd(rk[0],'g',1)}${pd(rk[2],'b',3)}</div>${rk.length>3?`<ol class="rank">${rk.slice(3).map((p,x)=>row(p,x+3)).join('')}</ol>`:''}${k?.f?`<div class="king">${face(k.a)}<span>ملك الفبركة: ${bdi(k.n)}<br>نجحت الخدعة ${times(+k.f)}</span></div>`:''}${mp?`<p class="note">لقيت الحقيقة في ${+mp.ok} من ${+V.n}، ${+mp.f?`وانصدقت كذباتك ${times(+mp.f)}`:'وما أحد صدّق كذباتك'}.</p>`:''}${Best.line(rec)}${host?'<div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-lob" type="button">رجوع لغرفة الانتظار</button></div>':'<p class="note">ننتظر صاحب الغرفة يبدأ جولة ثانية.</p>'}`,key);
-    const top=!mp||mp.s>0&&mp.s===rk[0].s;Sfx.play(rec?.up?'record':top?'win':'lose',top||rec?.up?{}:ALL);Poster.hit(true,rec?.up?'رهيب!':'خلصنا!');
+    screen(`<h2 style="text-align:center">${tie?'تعادل في الصدارة!':`الفايز ${bdi(rk[0]?.n)}!`}</h2><div class="pod">${pd(rk[1],'s',2)}${pd(rk[0],'g',1)}${pd(rk[2],'b',3)}</div>${rk.length>3?`<ol class="rank">${rk.slice(3).map((p,x)=>row(p,x+3)).join('')}</ol>`:''}${k?.f?`<div class="king">${face(k.a)}<span>ملك الفبركة: ${bdi(k.n)}<br>نجحت الخدعة ${times(+k.f)}</span></div>`:''}${mp?`<p class="note">لقيت الحقيقة في ${+mp.ok} من ${+V.n}، ${+mp.f?`وانصدقت كذباتك ${times(+mp.f)}`:'وما أحد صدّق كذباتك'}.</p>`:''}${Best.line(rec)}${Board.LINE}${host?'<div class="row"><button class="btn sun" id="b-again" type="button">جولة ثانية</button><button class="btn" id="b-lob" type="button">رجوع لغرفة الانتظار</button></div>':'<p class="note">ننتظر صاحب الغرفة يبدأ جولة ثانية.</p>'}`,key);
+    const top=!mp||mp.s>0&&mp.s===rk[0].s;Board.paint(V.lb,!!mp);Sfx.play(rec?.up?'record':top?'win':'lose',top||rec?.up?{}:ALL);Poster.hit(true,rec?.up?'رهيب!':'خلصنا!');
     if(host){$('b-again').onclick=start;$('b-lob').onclick=()=>{G.r++;phase('lobby')}}}
 };
 /* أرسلت كذبة وما وصل ردها للحين */
 const wait=m=>mine?.r===V.r&&mine.w&&mine.m>(+m.m||0);
 function draw(){
-  if(!V||!DRAW[V.ph])return;const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+'.'+(V.st??'')+(mp||V.ph==='lobby'?'':'w'),fresh=key!==lastKey;
+  if(!V||!DRAW[V.ph])return;seat();const mp=V.pl.find(p=>p.i===myId),key=V.ph+V.r+'.'+(V.st??'')+(mp||V.ph==='lobby'?'':'w'),fresh=key!==lastKey;
   if(fresh){was.no=0;stage.classList.toggle('tvs',role==='host'&&!mp&&V.ph!=='lobby')}
   DRAW[V.ph](role==='host',mp,fresh,key);
   Object.assign(was,{ph:V.ph,on:V.pl.length,no:mp?.no||0});if(V.ph==='end'||V.ph==='lobby')was.top=was.pos=null;
@@ -329,7 +331,7 @@ const fromHash=()=>{const h=digits(location.hash);if(h.length===6&&!role)joinFor
 addEventListener('hashchange',fromHash);
 const old=tab('live');
 if(old&&Date.now()-old.at<36e5){
-  if(old.host){G=old.G;G.t=Date.now();screen(`<div class="ready">${LOAD}<p class="big" style="font-size:34px">نرجّع غرفتك ${G.code}…</p></div>`,'load');openRoom(true).catch(x=>{quit();setup(1);$('e').hidden=false;$('e').textContent=WHY[x.k]||WHY.net})}
+  if(old.host){G=old.G;G.t=Date.now();screen(`<div class="ready">${LOAD}<p class="big" style="font-size:34px">نرجّع غرفتك ${G.code}…</p></div>`,'load');openRoom(true).then(()=>Board.resume(G,commit)).catch(x=>{quit();setup(1);$('e').hidden=false;$('e').textContent=WHY[x.k]||WHY.net})}
   else enter(old.code)
 }else fromHash();
 }

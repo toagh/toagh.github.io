@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://toagh.github.io/play.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TOAGH"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="كل الألعاب | TOAGH"><meta property="og:description" content="TOAGH, The One Arabic Games Hub. ألعاب جماعية للشلة من المتصفح: أسئلة بالغرف، تحدي فريقين، ووصل الحروف."><meta property="og:url" content="https://toagh.github.io/play.html"><meta property="og:image" content="https://toagh.github.io/shots/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?4"><link rel="stylesheet" href="themes.css"><script src="poster.js?2"></script><script src="sfx.js?3" data-set="ui"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="common.css?4"><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="board.css"><script src="poster.js?2"></script><script src="sfx.js?3" data-set="ui"></script>
 <style>.mast h1 a{color:inherit;text-decoration:none}html[data-theme=sun] #games .mi:nth-child(5){--plate:block}
 /* خمس ألعاب في القائمة: في الشاشات العريضة المقاسات تتبع ارتفاع الشاشة، عشان تبان كلها بدون نزول */
 @media(min-width:861px){
@@ -17,16 +17,19 @@ html[data-theme=pulse] #games{padding-top:clamp(76px,10vh,104px);gap:clamp(5px,1
 html[data-theme=mono] h1.shout,html[data-theme=mono] .shout{font-size:min(14.4vw,27vh)}html[data-theme=mono] #games{gap:0;padding-block:0}html[data-theme=mono] #games .mi{min-height:clamp(64px,9.2vh,150px);padding-block:0}html[data-theme=mono] #games .num{font-size:clamp(24px,3.4vh,44px);margin-top:clamp(8px,1.6vh,20px)}html[data-theme=mono] #games .ttl{font-size:clamp(32px,min(4.2vw,6.2vh),84px);line-height:1.3}html[data-theme=mono] #games .art{width:clamp(50px,7.6vh,120px)}}
 </style></head><body>
 <main class="hub"><div class="side-h">
-<div class="mast"><h1 dir="ltr"><a href="./">TOAGH</a></h1><p dir="ltr">The One Arabic Games Hub</p><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button></div>
+<div class="mast"><h1 dir="ltr"><a href="./">TOAGH</a></h1><p dir="ltr">The One Arabic Games Hub</p><a class="link top-b" href="#board" aria-label="لوحة الصدارة"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 0 8l17 13L32 0l15 21L64 8l-4 32z"/></svg><span class="t">الصدارة</span><span class="ld"></span></a><button class="link theme-b" type="button">الثيم</button><button class="link snd-b" type="button"></button></div>
 <p class="shout"><span>يلا</span><span class="slab">نلعب</span></p>
+<a class="peek" href="#board" aria-label="لوحة الصدارة"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 0 8l17 13L32 0l15 21L64 8l-4 32z"/></svg><span class="ld"></span><span class="t">لوحة الصدارة</span></a>
 <p class="pitch">ألعاب جماعية للشلة، تشتغل من المتصفح وببلاش. المكان لكم.</p>
 <form class="codef" id="f-code"><label for="i-code">عندك رمز غرفة؟<input class="in" id="i-code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12345"></label><button class="btn sun" type="submit">ادخل</button></form>
 </div><nav class="menu" id="games" aria-label="الألعاب"></nav></main>
-<script src="common.js?2"></script><script src="games.js?3"></script>
+<section class="lb" id="board" aria-labelledby="lb-t"></section>
+<script src="art.js"></script><script src="common.js?2"></script><script src="games.js?3"></script><script src="board.js"></script>
 <script>
 {
 $('games').innerHTML=GAMES.map((g,k)=>`<a class="mi" href="${g.u}" data-cut="${g.n}"><span class="num" aria-hidden="true">${String(k+1).padStart(2,0)}</span><h2 class="ttl">${g.n}</h2><span class="tx"><b>${g.p}</b><small>${g.i}</small></span><span class="art">${g.a}</span></a>`).join('');
 $('f-code').onsubmit=e=>{e.preventDefault();const c=$('i-code').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');const to={4:'huroof',5:'jawab',6:'fabrik',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else{Sfx.play('deny');$('i-code').focus()}};
+Board.mount($('board'));
 /* زر «عندك رمز غرفة؟» في الصفحة الرئيسية يوصل هنا */
 if(location.hash==='#code'){$('i-code').scrollIntoView({block:'center'});$('i-code').focus({preventScroll:true})}
 }
