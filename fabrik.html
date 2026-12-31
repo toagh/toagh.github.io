@@ -325,8 +325,8 @@ function draw(){
 
 /* ===== البداية ===== */
 $('b-open').onclick=()=>setup(1);$('b-tv').onclick=()=>setup(0);
-/* رمز لعبة ثانية؟ نوديك لها: 4 وصّل الحروف، و5 جيب الجواب، و7 توب 10 */
-$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value),to={4:'huroof',5:'jawab',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else joinForm(c)};
+/* رمز لعبة ثانية؟ نوديك لها: 4 وصّل الحروف، و5 جيب الجواب، و7 توب 10، واللي يبدأ بصفر من قارنها */
+$('f-code').onsubmit=e=>{e.preventDefault();const c=digits($('i-code').value),to=c[0]==='0'?'qarinha':{4:'huroof',5:'jawab',7:'top10'}[c.length];if(to)Poster.go(to+'.html#'+c,'ادخل!');else joinForm(c)};
 const fromHash=()=>{const h=digits(location.hash);if(h.length===6&&!role)joinForm(h)};
 addEventListener('hashchange',fromHash);
 const old=tab('live');
